@@ -288,7 +288,10 @@ function mount(a, startMsg) {
 
 export async function signOut() {
   try { await Store.flush(); await auth()?.signOut(); } catch {}
-  location.hash = "#/"; location.reload();
+  /* Land on the real sign-in page (it still offers "Not now. Keep learning"), not the first-visit chooser. */
+  /* A signed-out visitor starts clean: nothing of the account's path, name or progress may carry over as the guest copy. */
+  try { localStorage.removeItem("one:v1:guest"); sessionStorage.setItem(BACK, "#/"); } catch {}
+  location.hash = "#/signin"; location.reload();
 }
 
 /* First visit: ask what to call the learner and where to start. Resolves with "place" when they want a placement test. */
