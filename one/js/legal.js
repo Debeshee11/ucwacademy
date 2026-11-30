@@ -21,7 +21,7 @@ const disclosures = () => doc("Important disclosures", `What you should know bef
 /* A page that needs no sign-in (also used inside the app). */
 export function legalPage(kind) {
   return h("main", { class: "wrap page stack stack-l", id: "main" },
-    h("a", { class: "brand", href: "./" }, h("img", { src: "assets/mark.svg", alt: "" }), h("span", { class: "bt" }, h("b", {}, "UpperCrust"), h("i", {}, "Academy"))),
+    h("a", { class: "brand", href: "./" }, h("img", { src: "assets/mark.svg", alt: "", width: 28, height: 28 }), h("span", { class: "bt" }, h("b", {}, "UpperCrust"), h("i", {}, "Academy"))),
     ...(kind === "terms" ? terms() : kind === "disclosures" ? disclosures() : privacy()),
     h("p", { class: "small" }, h("a", { href: "#/privacy" }, "Privacy notice"), "  ·  ", h("a", { href: "#/terms" }, "Terms of use"), "  ·  ", h("a", { href: "#/disclosures" }, "Disclosures"), "  ·  ", h("a", { href: "#/contact" }, "Contact us"), "  ·  ", h("a", { href: "./" }, "Back to the Academy")));
 }

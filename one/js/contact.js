@@ -20,7 +20,7 @@ export function contactBody() {
 /* Stand-alone page, for people who are not signed in. */
 export function contactPage() {
   return h("main", { class: "wrap page stack stack-l", id: "main" },
-    h("a", { class: "brand", href: "./" }, h("img", { src: "assets/mark.svg", alt: "" }), h("span", { class: "bt" }, h("b", {}, "UpperCrust"), h("i", {}, "Academy"))),
+    h("a", { class: "brand", href: "./" }, h("img", { src: "assets/mark.svg", alt: "", width: 28, height: 28 }), h("span", { class: "bt" }, h("b", {}, "UpperCrust"), h("i", {}, "Academy"))),
     ...contactBody(),
     h("p", { class: "small" }, h("a", { href: "#/privacy" }, "Privacy notice"), "  ·  ", h("a", { href: "#/terms" }, "Terms of use"), "  ·  ", h("a", { href: "./" }, "Back to the Academy")));
 }

@@ -18,7 +18,7 @@ import { gisReady, preloadGis, gisCredential } from "./googlesignin.js";
 import { track } from "./analytics.js";
 import { needsVerify, sendCode, confirmCode, verifyError } from "./mobileverify.js";
 
-const brand = () => h("div", { class: "brand" }, h("img", { src: "assets/mark.svg", alt: "" }), h("span", { class: "bt" }, h("b", {}, "UpperCrust"), h("i", {}, "Academy")));
+const brand = () => h("div", { class: "brand" }, h("img", { src: "assets/mark.svg", alt: "", width: 28, height: 28 }), h("span", { class: "bt" }, h("b", {}, "UpperCrust"), h("i", {}, "Academy")));
 
 /* Where a visitor asked to sign in from, so they land back there afterwards. */
 const BACK = "uc.back", PEND = "uc.pending";
@@ -282,7 +282,7 @@ function mount(a, startMsg) {
     const langRow = h("div", { class: "lg-lang", role: "group", "aria-label": "Language" },
       LANGS.map(([v, t]) => h("button", { type: "button", class: "lg-lbtn", lang: v, "aria-pressed": String(getLang() === v), on: { click: () => v !== getLang() && setLanguage(v) } }, t)));
     document.body.append(h("div", { class: "lg", "data-mode": mode }, side, h("main", { class: "lg-main" }, h("div", { class: "lg-card" }, langRow,
-      h("div", { class: "lg-top" }, h("div", { class: "brand" }, h("img", { src: "assets/mark.svg", alt: "" }), h("span", { class: "bt" }, h("b", {}, "UpperCrust"), h("i", {}, "Academy")))), form))));
+      h("div", { class: "lg-top" }, h("div", { class: "brand" }, h("img", { src: "assets/mark.svg", alt: "", width: 28, height: 28 }), h("span", { class: "bt" }, h("b", {}, "UpperCrust"), h("i", {}, "Academy")))), form))));
   });
 }
 

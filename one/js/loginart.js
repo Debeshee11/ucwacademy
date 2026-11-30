@@ -12,7 +12,7 @@ export function loginSide() {
   const keep = () => { const f = document.querySelector("#ph, #em"); f?.scrollIntoView({ block: "center", behavior: "smooth" }); setTimeout(() => f?.focus({ preventScroll: true }), 350); };
   const side = h("aside", { class: "lg-side lgl" },
     h("span", { class: "lgl-blob b1", "aria-hidden": "true" }), h("span", { class: "lgl-blob b2", "aria-hidden": "true" }), h("span", { class: "lgl-blob b3", "aria-hidden": "true" }),
-    h("div", { class: "lg-mark" }, h("img", { src: "assets/mark.svg", alt: "" }), h("span", { class: "bt" }, h("b", {}, "UpperCrust"), h("i", {}, "Academy"))),
+    h("div", { class: "lg-mark" }, h("img", { src: "assets/mark.svg", alt: "", width: 28, height: 28 }), h("span", { class: "bt" }, h("b", {}, "UpperCrust"), h("i", {}, "Academy"))),
     h("div", { class: "lgl-stage" },
       h("h2", { class: "lgl-big" }, h("span", { class: "l1" }, "Learning "), h("span", { class: "l2" }, word), h("span", { class: "l3" }, "Made fun!", sq())),
       tryCard(keep)),
