@@ -243,7 +243,7 @@ function result(root, E, M, n, r, isReview) {
   const units = Object.entries(r.un).map(([u, [c, t]]) => ({ u: +u, c, t, p: t ? c / t : 0, title: E.units.find(x => x.n === +u)?.title })).sort((a, b) => a.p - b.p);
   let filter = "all"; const list = h("div", { class: "stack" });
   const paintList = () => list.replaceChildren(...M.qs.map((q, i) => ({ q, i, a: r.a ? r.a[i] : null })).filter(({ q, i, a }) => filter === "all" || (filter === "wrong" && a != null && a !== q.a) || (filter === "skipped" && a == null) || (filter === "flag" && (r.f || []).includes(i))).map(({ q, i, a }) =>
-    h("div", { class: "card stack stack-s nm-rv " + (a == null ? "sk" : a === q.a ? "ok" : "bad") }, h("div", { class: "eyebrow" }, `Q${i + 1} · Unit ${q.u} · ${a == null ? "Skipped" : a === q.a ? "Correct" : "Wrong"}`), h("p", { class: "nm-qt2" }, q.p),
+    h("div", { class: "card stack stack-s nm-rv " + (a == null ? "skp" : a === q.a ? "ok" : "bad") }, h("div", { class: "eyebrow" }, `Q${i + 1} · Unit ${q.u} · ${a == null ? "Skipped" : a === q.a ? "Correct" : "Wrong"}`), h("p", { class: "nm-qt2" }, q.p),
       h("div", { class: "stack stack-xs" }, q.o.map((t, k) => h("div", { class: "nm-ro" + (k === q.a ? " right" : k === a ? " wrong" : "") }, h("b", {}, "ABCD"[k]), h("span", {}, t)))), h("p", { class: "small" }, h("b", {}, "Why: "), q.w))));
   const tabs = h("div", { class: "chips" }, [["all", "All"], ["wrong", "Wrong"], ["skipped", "Skipped"], ["flag", "Flagged"]].map(([k, l]) => h("button", { class: "chip" + (k === filter ? " on" : ""), on: { click: ev => { filter = k; tabs.querySelectorAll(".chip").forEach(b => b.classList.remove("on")); ev.currentTarget.classList.add("on"); paintList(); } } }, l)));
   paintList();
