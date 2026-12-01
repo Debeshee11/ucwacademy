@@ -39,6 +39,7 @@ import { team } from "./team.js";
 import { errorCard, accountWall, saveNudge } from "./ux.js";
 import { admin } from "./admin.js";
 import * as Nism from "./nism.js";
+import * as NismGuide from "./nismguide.js";
 import { toolsPage, toolPage, toolById } from "./tools.js";
 import { backend } from "./fb.js";
 import { quotesPage } from "./quotes.js";
@@ -99,6 +100,7 @@ const ROUTES = [
   [/^quiz\/module\/([\w-]+)\/(\d+)$/, (c, i) => Q.moduleQuiz(root, c, +i), "", "Quiz", true],
   [/^quiz\/exam\/([\w-]+)(?:\/([bih]))?$/, (c, t) => Q.exam(root, c, t || "b"), "", "Exam", true, "Course exams are marked on our servers and lead to a certificate in your name, so they need an account. Lessons and practice quizzes stay open."],
   [/^syllabus\/([\w-]+)\/([bih])$/, (c, t) => Syl.syllabus(c, t), "courses", "Syllabus"],
+  [/^nism\/([\w-]+)\/guide(?:\/(\d+))?$/, (id, n) => NismGuide.guide(root, id, +n || 0), "", "NISM guide", true],
   [/^nism\/([\w-]+)\/mock\/(\d)$/, (id, n) => Nism.mock(root, id, +n, /review=1/.test(location.hash)), "", "NISM mock", true, "Mock exams are marked on our servers and your scores are saved to your account. The study guides and unit notes stay open."],
   [/^quiz\/refresh\/([\w-]+)$/, c => Q.refresher(root, c), "", "Refresher", true, "Refreshers renew a certificate, so they need an account."],
   [/^game\/speed$/, () => A.speedRound(root), "", "Speed round", true],

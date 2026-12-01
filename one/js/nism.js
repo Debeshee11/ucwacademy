@@ -42,6 +42,61 @@ export function hub() {
   return widePage(box);
 }
 
+
+/* ——— game plan: pace, negative-marking maths, study planner, exam-day checklist ——— */
+const planKey = id => `nmplan:${id}`;
+const planGet = id => { try { return localStorage.getItem(planKey(id)) || ""; } catch { return ""; } };
+const planSet = (id, v) => { try { v ? localStorage.setItem(planKey(id), v) : localStorage.removeItem(planKey(id)); } catch { } };
+function planRows(E, id, date, study) {
+  const days = Math.ceil((new Date(date + "T00:00:00") - new Date(new Date().toDateString())) / 864e5);
+  if (!(days > 0)) return { days, rows: [] };
+  const left = E.units.filter(u => !study[`nism:${id}:${u.n}`]);
+  const reserve = days >= 8 ? Math.min(5, Math.floor(days / 4)) : Math.min(1, days - 1);
+  const avail = Math.max(0, days - reserve), rows = []; let d = 1;
+  if (left.length && avail > 0) {
+    const tw = left.reduce((a, u) => a + u.w, 0);
+    if (avail >= left.length) {
+      const raw = left.map(u => u.w / tw * avail), n = raw.map(x => Math.max(1, Math.floor(x)));
+      let rem = avail - n.reduce((a, b) => a + b, 0);
+      const order = raw.map((x, i) => [x - Math.floor(x), i]).sort((a, b) => b[0] - a[0]);
+      for (let k = 0; rem > 0; k = (k + 1) % order.length) { n[order[k][1]]++; rem--; }
+      while (n.reduce((a, b) => a + b, 0) > avail) { const i = n.indexOf(Math.max(...n)); n[i]--; }
+      left.forEach((u, i) => { rows.push({ from: d, to: d + n[i] - 1, t: `Unit ${u.n} · ${u.title}`, w: u.w + "%" }); d += n[i]; });
+    } else { rows.push({ from: 1, to: avail, t: `Cover ${left.length} units in ${avail} day${avail > 1 ? "s" : ""}: start with the heaviest`, w: left.slice().sort((a, b) => b.w - a.w).slice(0, 3).map(u => `Unit ${u.n}`).join(", ") }); d = avail + 1; }
+  }
+  if (reserve > 0) rows.push({ from: d, to: days, t: reserve > 1 ? "Mocks and revision: one mock a day, review every wrong answer" : "Mock and revision", w: "" });
+  return { days, rows };
+}
+function gamePlan(E, id, study) {
+  const secs = Math.round(E.mins * 60 / E.qs), neg = E.negf || 0, pass = E.passMarks || E.pass;
+  const first = Math.round(E.mins * .75), rest = E.mins - first;
+  const ev = k => { const p = 1 / (4 - k); return Math.round((p - (1 - p) * neg) * 1000) / 1000; };
+  const out = h("div", { class: "stack stack-s" });
+  const dateIn = h("input", { type: "date", class: "inp", value: planGet(id), min: new Date().toISOString().slice(0, 10) });
+  const plan = h("div", { class: "stack stack-xs" });
+  const paintPlan = () => {
+    const v = dateIn.value; planSet(id, v);
+    if (!v) return void plan.replaceChildren(h("p", { class: "small mute" }, "Pick your exam date and get a day-by-day plan, heaviest units first. Units you tick as studied drop out."));
+    const { days, rows } = planRows(E, id, v, study);
+    if (!(days > 0)) return void plan.replaceChildren(h("p", { class: "small mute" }, days === 0 ? "Exam day is today. Revise the formula sheet and your wrong answers only." : "That date has passed. Pick a new one."));
+    plan.replaceChildren(h("p", { class: "small" }, h("b", {}, `${days} day${days > 1 ? "s" : ""} to go.`), " Study each unit once, then spend the last days on mocks."),
+      h("div", { class: "nm-plan" }, rows.map(r => h("div", { class: "nm-pr" }, h("b", {}, r.from === r.to ? `Day ${r.from}` : `Day ${r.from}–${r.to}`), h("span", {}, r.t), r.w ? h("i", {}, r.w) : null))));
+  };
+  dateIn.addEventListener("change", paintPlan); paintPlan();
+  const sec = (t, ...kids) => h("details", { class: "syl-d nm-u" }, h("summary", {}, h("span", { class: "syl-st" }, t)), h("div", { class: "syl-body stack stack-s" }, ...kids));
+  out.append(
+    sec("Pace: how to use the clock", h("p", {}, `You have about ${secs} seconds a question. Do a first pass in ${first} minutes: answer what you know, flag the rest. Use the last ${rest} minutes for flagged questions and a quick check.`),
+      h("ul", { class: "facts" }, h("li", {}, "Never spend more than two minutes on one question in the first pass."), h("li", {}, "Read numerical questions twice: most wrong options are the traps the examiner expects."), h("li", {}, "Units with big weights deserve your calm, not your panic."))),
+    sec("Negative marking: when to guess", neg ? h("div", { class: "stack stack-s" }, h("p", {}, `Each wrong answer costs ${neg} mark. Expected gain from a guess, per question:`),
+      h("div", { class: "nm-kn" }, [0, 1, 2].map(k => h("span", {}, h("b", {}, (ev(k) >= 0 ? "+" : "") + ev(k).toFixed(2)), `${k} option${k === 1 ? "" : "s"} ruled out`))),
+      h("p", { class: "small mute" }, "Rule of thumb: guess only after you have ruled out at least one option. A blind guess has almost no value.")) : h("p", {}, "There is no negative marking in this exam. Answer every question before you submit, even if you have to guess."),
+      h("p", { class: "small mute" }, `Pass mark: ${pass} of ${E.marks || E.qs}.`)),
+    sec("Study planner", h("label", { class: "small" }, "My exam date  ", dateIn), plan),
+    sec("Last-week checklist and exam day", h("ul", { class: "facts" }, [...(E.checklist || []), "Carry the photo ID you registered with. No ID, no entry.", "Reach the test centre early and log in calmly.", "Do one full mock under timed conditions in the last week.", "Change an answer only when you find a clear reason."].map(t => h("li", {}, t))))
+  );
+  return h("section", { class: "stack" }, h("h2", { class: "h2" }, "Your game plan"), out);
+}
+
 /* ——— exam page ——— */
 const vis = (v, uid) => {
   if (v[0] === "table") return h("div", { class: "nm-tbl" }, h("div", { class: "eyebrow" }, v[1]), h("table", {}, v[2].map((r, i) => h("tr", {}, r.map(c => h(i ? "td" : "th", {}, c))))));
@@ -62,7 +117,7 @@ export function examPage(id) {
       return h("details", { class: "syl-d nm-u" + (on ? " is-done" : ""), id: `u${u.n}` },
         h("summary", {}, h("span", { class: "syl-n" }, String(u.n).padStart(2, "0")), h("span", { class: "syl-st" }, u.title), h("span", { class: "nm-wt" }, u.w + "%"), on ? h("span", { class: "pill ok" }, "Studied") : null),
         h("div", { class: "syl-body stack stack-s" },
-          h("p", { class: "lead" }, u.overview),
+          h("p", { class: "lead" }, u.overview), h("a", { class: "btn primary small", style: "align-self:flex-start", href: `#/nism/${id}/guide/${u.n}` }, icon("play", 16), "Play this unit, animated"),
           u.focus?.length ? h("div", { class: "stack stack-xs" }, h("div", { class: "eyebrow" }, "What the exam looks for"), h("ul", { class: "facts" }, u.focus.map(t => h("li", {}, t)))) : null,
           ...(u.visuals || []).map(v => vis(v)),
           h("div", { class: "eyebrow" }, `Concept cards · ${u.facts.length}`),
@@ -82,10 +137,11 @@ export function examPage(id) {
         h("div", { class: "row-flex", style: "gap:10px" }, h("span", { class: "pill gold" }, E.code), h("span", { class: "pill" }, `${E.units.length} units`)),
         h("h1", { class: "h1", style: "font-size:clamp(30px,5vw,46px)" }, E.title), h("p", { class: "lead" }, E.blurb),
         h("div", { class: "stats" }, h("span", {}, h("b", {}, E.qs), " questions"), h("span", {}, h("b", {}, E.mins), " minutes"), h("span", {}, h("b", {}, E.pass + "%"), " to pass"), h("span", {}, h("b", {}, E.neg), " negative marking")),
-        h("div", { class: "row-flex" }, dlBtn(meta), h("a", { class: "btn ghost light", href: `#/nism/${id}/mock/${nextMock}` }, `Take Mock ${nextMock}`))),
+        h("div", { class: "row-flex" }, h("a", { class: "btn primary", href: `#/nism/${id}/guide` }, icon("play", 18), "Animated guide"), dlBtn(meta, "btn ghost light"), h("a", { class: "btn ghost light", href: `#/nism/${id}/mock/${nextMock}` }, `Take Mock ${nextMock}`))),
       h("div", { class: "cols" },
         h("div", { class: "stack stack-l" },
           h("section", { class: "stack" }, h("h2", { class: "h2" }, "Where the marks are"), h("div", { class: "nm-w" }, E.units.map(u => h("a", { class: "nm-wr", href: `#/nism/${id}`, on: { click: ev => { ev.preventDefault(); const d = document.getElementById("u" + u.n); d.open = true; d.scrollIntoView({ behavior: "smooth", block: "start" }); } } }, h("span", { class: "nm-wl" }, `${u.n}. ${u.title}`), h("span", { class: "nm-wb" }, h("i", { style: `width:${u.w / Math.max(...E.units.map(x => x.w)) * 100}%` })), h("b", {}, u.w + "%"))))),
+          gamePlan(E, id, study),
           h("section", { class: "stack" }, h("div", { class: "row-flex between" }, h("h2", { class: "h2" }, "Five mocks, rising difficulty"), h("span", { class: "small mute" }, "Negative marking: " + E.neg)), ...mocks),
           h("section", { class: "stack" }, h("div", { class: "row-flex between" }, h("h2", { class: "h2" }, "Study map"), h("button", { class: "btn ghost small", on: { click: ev => { const d = [...document.querySelectorAll(".nm-u")], o = d.some(x => !x.open); d.forEach(x => x.open = o); ev.currentTarget.textContent = o ? "Collapse all" : "Expand all"; } } }, "Expand all")),
             h("div", { class: "syl-meter" }, h("div", { class: "syl-meter-t" }, h("b", {}, `${studied} of ${E.units.length} units studied`), h("span", {}, studied === E.units.length ? "Syllabus complete. Go for Mock 3 and above." : "Tick each unit once you can explain it aloud.")), bar(studied / E.units.length * 100)),
@@ -172,6 +228,16 @@ export function mock(root, id, n, review) {
   }).catch(e => { console.error(e); root.replaceChildren(h("main", { class: "wrap page stack" }, h("h1", { class: "h1" }, "Could not load this mock."), h("a", { class: "btn primary", href: `#/nism/${id}` }, "Back"))); });
 }
 
+function insight(E, r, total) {
+  const neg = E.negf || 0, secs = r.t ? Math.round(r.t / total) : 0, per = Math.round(E.mins * 60 / total);
+  const lost = Math.round(r.w * neg * 100) / 100, saved = Math.round((r.c) * 100) / 100;
+  const lines = [];
+  if (neg && r.w) lines.push(`Your ${r.w} wrong answers cost you ${fx(lost)} marks. Skipping them would have given about ${fx(r.s + lost)}. Guess only after ruling out an option.`);
+  else if (!neg && r.u) lines.push(`There is no negative marking, yet you skipped ${r.u}. Answer every question.`);
+  if (secs) lines.push(`You used about ${secs} seconds a question; the exam allows about ${per}. ${secs > per * 1.15 ? "Speed up on the first pass and flag hard ones." : secs < per * .5 ? "You finished fast. Use spare time to re-check flagged questions." : "Good pace."}`);
+  if (r.u > total * .1) lines.push(`${r.u} questions skipped is a lot. Skip less, and eliminate options to improve your odds.`);
+  return lines.length ? h("section", { class: "card stack stack-s" }, h("div", { class: "eyebrow gold" }, "What your result tells you"), ...lines.map(t => h("p", {}, t))) : null;
+}
 function result(root, E, M, n, r, isReview) {
   const total = M.qs.length, pass = r.s >= E.passMarks, mins = Math.round(r.t / 60);
   const units = Object.entries(r.un).map(([u, [c, t]]) => ({ u: +u, c, t, p: t ? c / t : 0, title: E.units.find(x => x.n === +u)?.title })).sort((a, b) => a.p - b.p);
@@ -188,6 +254,7 @@ function result(root, E, M, n, r, isReview) {
       h("p", { class: "lead" }, `${fx(r.s)} / ${E.marks || total} marks. Pass mark ${E.passMarks}. ${pass ? (n < 5 ? `Move on to Mock ${n + 1}.` : "You are exam-ready. Book the real one.") : "Study the weak units below, then retake. Questions repeat across mocks, so read each explanation."}`),
       h("div", { class: "stats" }, h("span", {}, h("b", {}, r.c), " correct"), h("span", {}, h("b", {}, r.w), " wrong"), h("span", {}, h("b", {}, r.u), " skipped"), h("span", {}, h("b", {}, mins), " min used")),
       h("div", { class: "row-flex" }, h("a", { class: "btn primary", href: `#/nism/${E.id}/mock/${n}` }, "Retake"), challengeButton({ ex: E.id, n, sc: r.s, of: E.marks || total, name: E.title }), n < 5 ? h("a", { class: "btn ghost light", href: `#/nism/${E.id}/mock/${n + 1}` }, `Mock ${n + 1}`) : null, h("a", { class: "btn ghost light", href: `#/nism/${E.id}` }, "Exam page"))),
+    insight(E, r, total),
     h("section", { class: "stack" }, h("h2", { class: "h2" }, "Unit-wise accuracy"), h("p", { class: "mute" }, "Weakest first. Revise these units before the next mock."),
       h("div", { class: "nm-w" }, units.map(x => h("a", { class: "nm-wr", href: `#/nism/${E.id}` }, h("span", { class: "nm-wl" }, `${x.u}. ${x.title}`), h("span", { class: "nm-wb " + (x.p < .5 ? "bad" : x.p < .7 ? "mid" : "") }, h("i", { style: `width:${x.p * 100}%` })), h("b", {}, `${x.c}/${x.t}`))))),
     h("section", { class: "stack" }, h("h2", { class: "h2" }, "Review every question"), tabs, list)));

@@ -39,7 +39,10 @@ export function initMobile() {
     setTimeout(() => {
       const bar = h("div", { class: "m-a2hs", role: "region", "aria-label": "Add to Home Screen" },
         h("span", {}, "Open faster: tap ", h("b", {}, "Share"), ", then ", h("b", {}, "Add to Home Screen"), "."),
-        h("button", { type: "button", "aria-label": "Dismiss", onclick: () => { set("uc.a2hs", "1"); bar.remove(); } }, "×"));
+        h("button", { type: "button", "aria-label": "Dismiss" }, "×"));
+      const close = e => { try { e && e.preventDefault(); e && e.stopPropagation(); } catch (_) {} try { set("uc.a2hs", "1"); } catch (_) {} bar.remove(); };
+      bar.addEventListener("click", close); bar.addEventListener("touchend", close, { passive: false });
+      setTimeout(() => { try { set("uc.a2hs", "1"); } catch (_) {} bar.remove(); }, 9000);
       document.body.append(bar);
     }, 4000);
   }
