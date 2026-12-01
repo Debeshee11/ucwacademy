@@ -81,3 +81,62 @@ Q = [
 (10, 4, "In the Gordon growth formula, terminal value equals", "FCF × (1 + g) ÷ (WACC − g)", ["FCF ÷ (WACC + g)", "FCF × g ÷ WACC", "FCF × (WACC − g)"], "The formula capitalises next year's cash flow at the difference between the required return and growth."),
 (7, 5, "Which of these is a governance red flag?", "Frequent changes of auditors without a clear reason", ["A stable independent board", "Regular audit committee meetings", "Timely, detailed disclosures"], "Unexplained auditor changes can indicate disagreements over accounts."),
 ]
+
+# ---- generated data-driven cases so that every mock has five 4-question cases (2026 format) ----
+import random as _r
+def _fmt(x, d=2): return f"{x:,.{d}f}"
+def _opts3(c, alts):
+    out = []
+    for a in alts:
+        if a != c and a not in out: out.append(a)
+    k = 1.0
+    while len(out) < 3: out.append(_fmt(float(str(c).replace(",", "").replace("%", "").replace("₹", "")) * (1 + .13 * k)) + ("%" if "%" in str(c) else "")); k += 1
+    return out[:3]
+import re as _re
+def _fix(c, w):
+    out = []
+    for a in w:
+        if a != c and a not in out: out.append(a)
+    m = _re.match(r"^(\D*)([\d,\.]+)(.*)$", c)
+    k = 1
+    while len(out) < 3 and m:
+        v = float(m.group(2).replace(",", "")) * (1 + .27 * k); cand = m.group(1) + _fmt(v, 2 if "." in m.group(2) else 0) + m.group(3)
+        if cand != c and cand not in out: out.append(cand)
+        k += 1
+    return out[:3]
+def _case_fin(rng, lvl):
+    sh = rng.choice([20, 40, 50]); pat = sh * rng.choice([6, 8, 9, 12]); eq = pat * rng.choice([5, 6, 8]); rev = pat * rng.choice([8, 10, 12]); px = round(pat / sh * rng.choice([14, 18, 22, 25]), 0)
+    eps = pat / sh; pe = px / eps; roe = pat / eq * 100; nm = pat / rev * 100; bv = eq / sh
+    t = f"A company has revenue of ₹{rev} crore, profit after tax of ₹{pat} crore, shareholders' equity of ₹{eq} crore and {sh} crore shares. Its share price is ₹{px:.0f}."
+    qs = [("Its EPS is", f"₹{_fmt(eps)}", [f"₹{_fmt(pat)}", f"₹{_fmt(pat / eq)}", f"₹{_fmt(eps * 10)}"], f"EPS = PAT ÷ shares = {pat} ÷ {sh} = ₹{_fmt(eps)}."),
+          ("Its P/E ratio is", f"{_fmt(pe, 1)}", [_fmt(px / bv, 1), _fmt(pe * 2, 1), _fmt(eps, 1)], f"P/E = price ÷ EPS = {px:.0f} ÷ {_fmt(eps)} = {_fmt(pe, 1)}."),
+          ("Its return on equity is", f"{_fmt(roe, 1)}%", [f"{_fmt(nm, 1)}%", f"{_fmt(roe * 2, 1)}%", f"{_fmt(roe / 2, 1)}%"], f"ROE = PAT ÷ equity = {pat} ÷ {eq} = {_fmt(roe, 1)}%."),
+          ("Its net profit margin is", f"{_fmt(nm, 1)}%", [f"{_fmt(roe, 1)}%", f"{_fmt(nm * 2, 1)}%", f"{_fmt(nm / 2, 1)}%"], f"Margin = PAT ÷ revenue = {pat} ÷ {rev} = {_fmt(nm, 1)}%.")]
+    qs = [(p, c, _fix(c, w), x) for p, c, w, x in qs]
+    for p, c, w, _ in qs: assert c not in w and len(set(w)) == 3, (p, c, w)
+    return dict(u=8, lvl=lvl, text=t, qs=qs)
+def _case_dcf(rng, lvl):
+    cf = rng.choice([100, 120, 150]); g = rng.choice([10, 12, 15]) / 100; r = rng.choice([10, 12]) / 100; flows = [cf * (1 + g) ** i for i in range(3)]
+    pv = [f / (1 + r) ** (i + 1) for i, f in enumerate(flows)]; tot = sum(pv)
+    t = f"An analyst forecasts free cash flows of ₹{_fmt(flows[0], 1)} crore, ₹{_fmt(flows[1], 1)} crore and ₹{_fmt(flows[2], 1)} crore over the next three years, and uses a discount rate of {r * 100:.0f}%."
+    qs = [("The present value of the year-1 cash flow is", f"₹{_fmt(pv[0], 1)} crore", [f"₹{_fmt(flows[0], 1)} crore", f"₹{_fmt(flows[0] * (1 + r), 1)} crore", f"₹{_fmt(pv[1], 1)} crore"], f"PV = {_fmt(flows[0], 1)} ÷ (1 + {r}) = {_fmt(pv[0], 1)}."),
+          ("The present value of the year-3 cash flow is", f"₹{_fmt(pv[2], 1)} crore", [f"₹{_fmt(flows[2], 1)} crore", f"₹{_fmt(flows[2] / (1 + r) ** 2, 1)} crore", f"₹{_fmt(flows[2] * (1 + r) ** 3, 1)} crore"], f"PV = {_fmt(flows[2], 1)} ÷ (1 + {r})^3 = {_fmt(pv[2], 1)}."),
+          ("The total present value of the three flows is", f"₹{_fmt(tot, 1)} crore", [f"₹{_fmt(sum(flows), 1)} crore", f"₹{_fmt(tot * 1.1, 1)} crore", f"₹{_fmt(tot * .9, 1)} crore"], f"Sum of discounted flows = {_fmt(tot, 1)}."),
+          ("If the discount rate rises, the present value will", "Fall", ["Rise", "Stay the same", "Equal the undiscounted sum"], "A higher discount rate lowers present values.")]
+    qs = [(p, c, _fix(c, w), x) for p, c, w, x in qs]
+    for p, c, w, _ in qs: assert c not in w and len(set(w)) == 3, (p, c, w)
+    return dict(u=10, lvl=lvl, text=t, qs=qs)
+def _case_tech(rng, lvl):
+    base = rng.choice([200, 480, 1250]); step = rng.choice([4, 6, 10]); cl = [base + step * i for i in range(5)]; sma = sum(cl) / 5; last = cl[-1]
+    t = f"A stock closed at ₹{cl[0]}, ₹{cl[1]}, ₹{cl[2]}, ₹{cl[3]} and ₹{cl[4]} over five sessions, on rising volume."
+    qs = [("The 5-day simple moving average is", f"₹{_fmt(sma)}", [f"₹{_fmt(cl[-1])}", f"₹{_fmt(cl[0])}", f"₹{_fmt(sma + step)}"], f"Average of the five closes = {_fmt(sma)}."),
+          ("The latest close compared with the average is", "Above it, a sign of a rising trend", ["Below it, a sign of a falling trend", "Equal to it", "Not comparable"], f"{last} is above {_fmt(sma)}."),
+          ("Rising prices on rising volume indicate", "Strength in the trend", ["Weakness in the trend", "A guaranteed reversal", "No information"], "Volume that confirms price supports the move."),
+          ("A moving average is classified as", "A lagging trend-following indicator", ["A leading oscillator", "A fundamental ratio", "A sentiment survey"], "Moving averages use past prices, so they lag.")]
+    qs = [(p, c, _fix(c, w), x) for p, c, w, x in qs]
+    for p, c, w, _ in qs: assert c not in w and len(set(w)) == 3, (p, c, w)
+    return dict(u=15, lvl=lvl, text=t, qs=qs)
+_G = [_case_fin, _case_dcf, _case_tech]
+for _lvl in range(1, 6):
+    for _k in range(3):
+        CASES.append(_G[(_k + _lvl) % 3](_r.Random(f"xv{_lvl}{_k}"), _lvl))

@@ -1,0 +1,55 @@
+"""Hand-written XXI-A (PMS distributors) questions and cases. Figures asserted."""
+assert 100 * .02 == 2 and (125 - 100) == 25 and (125 - 110) == 15 and 15 * .2 == 3
+assert round(7 + 1.2 * (12 - 7), 1) == 13.0
+assert round((1.2 * 1.1 - 1) * 100, 1) == 32.0 and round(((1 + .2) * (1 - .1) - 1) * 100, 1) == 8.0
+assert round((14 - 7) / 14, 2) == .5 and round((12 - 7) / 20, 2) == .25
+assert 50 * 1e5 == 5e6 and round(100 * 1.15 ** 2, 2) == 132.25
+CASES = [
+dict(u=7, lvl=1, text="Rahul has ₹75 lakh to invest. A PMS offers a discretionary portfolio. The minimum investment in a PMS is ₹50 lakh.",
+ qs=[("Rahul meets the minimum investment requirement because", "His ₹75 lakh is above ₹50 lakh", ["₹50 lakh is not a rule", "Minimum is ₹5 crore", "There is no minimum"], "SEBI sets a minimum of ₹50 lakh for PMS clients."),
+     ("In a discretionary PMS, the manager", "Takes investment decisions on the client's behalf under a mandate", ["Needs approval for every trade", "Only gives advice", "Cannot buy shares"], "Discretionary means independent decisions within the agreement."),
+     ("In a non-discretionary PMS, the manager", "Acts only with the client's prior consent for each decision", ["Acts freely", "Guarantees returns", "Cannot advise"], "The client approves each transaction."),
+     ("Securities in a PMS are held", "In the client's own name in a separate demat account", ["In the manager's name", "Pooled in the manager's account", "In a bank locker"], "Each client has an individual portfolio, unlike a mutual fund.")]),
+dict(u=9, lvl=2, text="A PMS charges a fixed fee of 2% a year on ₹1 crore. Its portfolio is worth ₹1.25 crore at year end. The fee structure has a hurdle of 10% and a performance fee of 20% over the hurdle, with a high-water mark, and no catch-up.",
+ qs=[("The fixed fee is", "₹2 lakh", ["₹20 lakh", "₹25 lakh", "₹2 crore"], "2% × ₹1 crore = ₹2 lakh."),
+     ("The profit over the hurdle (hurdle value ₹1.10 crore) is", "₹15 lakh", ["₹25 lakh", "₹10 lakh", "₹5 lakh"], "1.25 − 1.10 = ₹15 lakh."),
+     ("The performance fee is", "₹3 lakh", ["₹5 lakh", "₹2 lakh", "₹25 lakh"], "20% × 15 lakh = ₹3 lakh."),
+     ("A high-water mark means", "Performance fee is charged only on gains above the highest previous value", ["Fee on all gains every year", "No fee ever", "Fee is waived on Mondays"], "It prevents charging fees twice on recovery of losses.")]),
+dict(u=10, lvl=3, text="A PMS portfolio rose 20% in year one and fell 10% in year two. The benchmark returned 14% over the same period with a standard deviation of 14%; the portfolio has a standard deviation of 20% and a 12% return. The risk-free rate is 7%.",
+ qs=[("The cumulative return of the portfolio over two years is", "8.0%", ["10%", "5%", "30%"], "1.20 × 0.90 − 1 = 8%."),
+     ("The portfolio's Sharpe ratio is", "0.25", ["0.60", "0.50", "1.00"], "(12 − 7) ÷ 20 = 0.25."),
+     ("The benchmark's Sharpe ratio is", "0.50", ["0.25", "1.00", "0.14"], "(14 − 7) ÷ 14 = 0.50."),
+     ("A manager is better judged using", "Risk-adjusted returns against a benchmark over a long period", ["One year of returns", "The highest month", "Advertised returns"], "Single periods can mislead.")]),
+dict(u=12, lvl=4, text="A distributor promises a client that a PMS strategy 'will deliver 25% a year'. He does not tell the client about the fee structure and shows only the best year's return.",
+ qs=[("Promising a fixed return is", "Prohibited, since returns cannot be guaranteed", ["Allowed if past returns were high", "Allowed for large clients", "Required by SEBI"], "Guarantees mislead investors."),
+     ("Not disclosing fees breaches", "The duty of fair disclosure, as all fees and risks must be explained", ["No rule", "A tax rule only", "A stock exchange rule only"], "Clients must be told the fee structure and risks."),
+     ("Showing only the best year is", "Misleading; performance must be presented fairly over standard periods", ["Good marketing", "Required", "Neutral"], "Cherry-picking hides risk."),
+     ("A PMS manager must provide the client", "Periodic reports on holdings, transactions and fees", ["Nothing", "Only annual tax return", "Only tips"], "Reports provide transparency.")]),
+dict(u=11, lvl=5, text="A PMS client sells listed shares held for 18 months, earning ₹3 lakh in gains. Another sale of shares held for 6 months gives a gain of ₹1 lakh. Use rates of 12.5% for long-term (above ₹1.25 lakh) and 20% for short-term.",
+ qs=[("The tax on the long-term gain is", "₹21,875", ["₹37,500", "₹60,000", "₹0"], "(3,00,000 − 1,25,000) × 12.5% = ₹21,875."),
+     ("The tax on the short-term gain is", "₹20,000", ["₹12,500", "₹10,000", "₹30,000"], "1,00,000 × 20% = ₹20,000."),
+     ("The total tax, ignoring cess, is", "₹41,875", ["₹57,500", "₹21,875", "₹20,000"], "21,875 + 20,000."),
+     ("In a PMS, capital gains are taxed in the hands of", "The client, since the securities belong to the client", ["The manager", "The depository", "The exchange"], "Each client has an individual portfolio.")]),
+]
+Q = [
+(1, 1, "A security whose return depends on the profit of a company and gives ownership is", "An equity share", ["A bond", "A debenture", "A treasury bill"], "Equity holders own the company."),
+(7, 1, "A PMS differs from a mutual fund because the PMS", "Has individual portfolios, with securities held in each client's own name", ["Pools all money", "Has units and a NAV for all", "Needs no minimum"], "Mutual funds are pooled schemes."),
+(8, 1, "A PMS manager is registered with", "SEBI", ["RBI", "IRDAI", "AMFI"], "Portfolio managers are regulated under SEBI's PMS Regulations."),
+(6, 1, "A collective investment vehicle", "Pools the money of many investors", ["Is a single-person account", "Is an insurance policy", "Is a tax"], "Mutual funds and AIFs are examples."),
+(9, 2, "The investment approach in a PMS is described in", "The disclosure document and the client agreement", ["A newspaper", "An exchange circular only", "The manager's brochure only"], "The mandate and strategy are defined in documents."),
+(8, 2, "A PMS client agreement must be signed", "Before the manager starts to manage funds", ["After one year", "Only by the manager", "Never"], "The agreement sets out rights and obligations."),
+(3, 2, "P/E equals", "Price ÷ earnings per share", ["Earnings ÷ price", "Price × volume", "Dividend ÷ price"], "It shows how much investors pay per rupee of earnings."),
+(4, 2, "Bond prices and yields move", "In opposite directions", ["In the same direction", "Independently", "Only at maturity"], "Higher yields mean lower prices."),
+(10, 3, "A benchmark for a PMS strategy is used to", "Compare the manager's performance against a relevant index", ["Set fees only", "Pick stocks", "Decide taxes"], "It provides a yardstick."),
+(9, 3, "Asset allocation is", "Deciding the mix of asset classes to match goals and risk", ["Selecting one stock", "Timing every day", "Paying taxes"], "It drives most of the long-run risk and return."),
+(11, 3, "Equity shares held for more than 12 months give", "Long-term capital gains", ["Short-term gains", "Salary", "Interest"], "The holding period test is 12 months for listed equity."),
+(12, 3, "A conflict of interest arises when the manager", "Puts his own gain ahead of the client's", ["Follows the mandate", "Discloses fees", "Keeps records"], "Managers must avoid or disclose conflicts."),
+(8, 4, "A PMS manager must have its books audited", "Annually, by a qualified auditor", ["Never", "Every ten years", "Only on complaint"], "Compliance includes audit and reporting."),
+(10, 4, "A portfolio with higher volatility but the same return as another has", "A lower Sharpe ratio", ["A higher Sharpe ratio", "The same Sharpe ratio", "No risk"], "Sharpe divides excess return by risk."),
+(9, 4, "The portfolio rebalancing is done to", "Bring the allocation back to its target", ["Increase fees", "Avoid taxes always", "Reduce the client's say"], "Drift from the target changes risk."),
+(12, 4, "Distributors of PMS must be", "Registered or empanelled and hold the NISM certification", ["Unregistered", "Only bank staff", "Foreign nationals only"], "A valid certification and registration are required."),
+(10, 5, "A fund returns +30% then −30%. The cumulative return is", "−9%", ["0%", "+9%", "−30%"], "1.3 × 0.7 − 1 = −9%."),
+(9, 5, "A client with a short horizon and low risk tolerance asks for a high-risk small cap PMS. The distributor should", "Explain the mismatch and suggest a suitable approach", ["Sell it anyway", "Hide the risks", "Promise returns"], "Suitability is a duty."),
+(11, 5, "A PMS fee that includes a performance fee over a hurdle is typically", "Charged only if returns exceed the hurdle, and often subject to a high-water mark", ["Charged on every rupee", "Charged only on losses", "Prohibited"], "It aligns the manager with the client."),
+(8, 5, "A PMS manager takes the client's funds and keeps them in his own account. This is", "A breach, since client assets must be held separately in the client's name", ["Normal practice", "Required by SEBI", "Tax efficient"], "Segregation protects client assets."),
+]
