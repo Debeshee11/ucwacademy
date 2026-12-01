@@ -64,7 +64,7 @@
    "title": "Mutual Fund Distributors",
    "short": "Mutual Fund Distributors",
    "tag": "V-A",
-   "blurb": "The licence to distribute mutual funds in India. Twelve units, taught as concepts, examples and traps.",
+   "blurb": "The licence to distribute mutual funds in India. Twelve units on NISM's current outline, written as full chapters, with worked examples and exam traps.",
    "qs": 100,
    "marks": 100,
    "mins": 120,
@@ -72,8 +72,8 @@
    "pass": 50,
    "neg": "None",
    "units": 12,
-   "facts": 151,
-   "pages": 48,
+   "facts": 96,
+   "pages": 73,
    "track": "nism-mf"
   },
   {
@@ -83,16 +83,16 @@
    "title": "Securities Markets Foundation",
    "short": "Securities Markets Foundation",
    "tag": "XII",
-   "blurb": "The entry-level certification on how Indian securities markets work, from shares and IPOs to funds, derivatives and financial planning.",
+   "blurb": "The friendliest NISM exam: how securities markets work. Six units told through a first-time investor, with charts for compounding, SIPs, IPO quotas and option payoffs.",
    "qs": 100,
    "marks": 100,
    "mins": 120,
    "pass_": 0,
    "pass": 60,
    "neg": "None",
-   "units": 7,
-   "facts": 137,
-   "pages": 40,
+   "units": 6,
+   "facts": 121,
+   "pages": 62,
    "track": "nism-market"
   },
   {
@@ -102,7 +102,7 @@
    "title": "Equity Derivatives",
    "short": "Equity Derivatives",
    "tag": "VIII",
-   "blurb": "Futures and options on shares and indices: contracts, pricing, payoffs, strategies, clearing, margins and the rules.",
+   "blurb": "The licence to deal in equity derivatives. Ten units written as stories with payoff charts, worked examples and every 2026 change (STT, lot sizes, expiry days).",
    "qs": 100,
    "marks": 100,
    "mins": 120,
@@ -111,7 +111,7 @@
    "neg": "25% of marks",
    "units": 10,
    "facts": 139,
-   "pages": 41,
+   "pages": 85,
    "track": "nism-deriv"
   },
   {
@@ -121,7 +121,7 @@
    "title": "Investment Adviser (Level 1)",
    "short": "Investment Adviser Level 1",
    "tag": "X-A",
-   "blurb": "The SEBI-mandated certification for investment advisers: markets, products, risk, planning, insurance, retirement, tax and ethics.",
+   "blurb": "The licence to give investment advice, Level 1. Twelve units told through one family's story, with charts for inflation, SIPs, tax and retirement, and every 2025-26 rule change.",
    "qs": 100,
    "marks": 100,
    "mins": 120,
@@ -130,7 +130,7 @@
    "neg": "25% of marks",
    "units": 12,
    "facts": 180,
-   "pages": 51,
+   "pages": 107,
    "track": "nism-adv"
   },
   {
@@ -140,7 +140,7 @@
    "title": "Research Analyst",
    "short": "Research Analyst",
    "tag": "XV",
-   "blurb": "Economy, industry, company, valuation and technicals, plus the SEBI rules for publishing research. Fifteen chapters, deeply worked.",
+   "blurb": "The licence to publish research in India. Fifteen units on NISM's January 2026 outline, written as full chapters with worked calculations, chart patterns and the SEBI research analyst rules.",
    "qs": 100,
    "marks": 100,
    "mins": 120,
@@ -149,7 +149,7 @@
    "neg": "25% of marks",
    "units": 15,
    "facts": 188,
-   "pages": 53,
+   "pages": 122,
    "track": "nism-adv"
   },
   {
@@ -159,7 +159,7 @@
    "title": "Portfolio Management Services (PMS) Distributors",
    "short": "PMS Distributors",
    "tag": "XXI-A",
-   "blurb": "What distributors need to know to offer portfolio management services: how PMS works, who it suits, how it is measured, taxed and regulated.",
+   "blurb": "The licence to distribute portfolio management services. Twelve units told through one adviser and her wealthy client, with charts for compounding, fees, drawdown and tax.",
    "qs": 100,
    "marks": 100,
    "mins": 120,
@@ -168,7 +168,7 @@
    "neg": "10% of marks",
    "units": 12,
    "facts": 129,
-   "pages": 40,
+   "pages": 81,
    "track": "nism-alt"
   },
   {
@@ -178,7 +178,7 @@
    "title": "Alternative Investment Funds (Category I and II) Distributors",
    "short": "AIF Distributors",
    "tag": "XIX-A",
-   "blurb": "Private equity, venture, debt and real-estate funds explained for distributors: structure, fees, due diligence, documents, valuation and tax.",
+   "blurb": "The licence to distribute Category I and II alternative investment funds. Thirteen units told through a distributor and her client, with a J-curve, a fee waterfall and a due-diligence scorecard.",
    "qs": 100,
    "marks": 100,
    "mins": 120,
@@ -187,7 +187,7 @@
    "neg": "25% of marks",
    "units": 13,
    "facts": 146,
-   "pages": 45,
+   "pages": 84,
    "track": "nism-alt"
   },
   {
@@ -197,7 +197,7 @@
    "title": "Equity Sales",
    "short": "Equity Sales",
    "tag": "XI",
-   "blurb": "The broking professional's licence: markets, regulation, IPOs, trading, risk management, settlement, surveillance and client handling.",
+   "blurb": "Discontinued exam (NISM withdrew Series XI from 1 April 2021). Kept for reference only.",
    "qs": 100,
    "marks": 100,
    "mins": 120,
@@ -206,7 +206,7 @@
    "neg": "25% of marks",
    "units": 9,
    "facts": 132,
-   "pages": 39,
+   "pages": 60,
    "track": "nism-sales"
   },
   {
@@ -216,7 +216,7 @@
    "title": "Currency Derivatives",
    "short": "Currency Derivatives",
    "tag": "I",
-   "blurb": "Currency markets, forwards, futures and options on USD-INR and other pairs, strategies, trading, settlement, regulation and tax.",
+   "blurb": "The licence to deal in currency derivatives. Ten units told through an importer's coffee machine, with charts for forwards, futures and option payoffs, and the contract numbers you must know.",
    "qs": 100,
    "marks": 100,
    "mins": 120,
@@ -225,7 +225,7 @@
    "neg": "25% of marks",
    "units": 10,
    "facts": 132,
-   "pages": 37,
+   "pages": 74,
    "track": "nism-deriv"
   },
   {
@@ -235,7 +235,7 @@
    "title": "Investment Adviser (Level 2)",
    "short": "Investment Adviser Level 2",
    "tag": "X-B",
-   "blurb": "Advanced planning for SEBI-registered investment advisers: insurance, retirement, tax, estate, behaviour and full financial plans.",
+   "blurb": "The advanced adviser licence, Level 2. Six modules from NISM's outline told through the Mehta family, with charts for insurance gaps, retirement run-down, tax by regime and three full case studies.",
    "qs": 120,
    "marks": 150,
    "mins": 180,
@@ -244,7 +244,7 @@
    "neg": "25% of marks",
    "units": 6,
    "facts": 160,
-   "pages": 38,
+   "pages": 73,
    "track": "nism-adv"
   },
   {
@@ -254,16 +254,16 @@
    "title": "Mutual Fund: Specialized Investment Fund Distributors",
    "short": "MF and SIF Distributors",
    "tag": "V-D",
-   "blurb": "The common certification for mutual fund and SIF distributors: fund basics, the SIF framework, plus equity and interest rate derivatives.",
+   "blurb": "The new combined licence for mutual fund and SIF distributors. Twenty-two chapters in three modules, told as stories with charts: mutual funds, equity derivatives and interest rate derivatives.",
    "qs": 150,
    "marks": 150,
    "mins": 180,
    "pass_": 0,
    "pass": 60,
    "neg": "10% of marks",
-   "units": 12,
-   "facts": 132,
-   "pages": 39,
+   "units": 22,
+   "facts": 211,
+   "pages": 155,
    "track": "nism-mf"
   },
   {
@@ -273,16 +273,16 @@
    "title": "Depository Operations",
    "short": "Depository Operations",
    "tag": "VI",
-   "blurb": "How depositories, depository participants and demat accounts work: opening, transfer, pledge, settlement, corporate actions and debt.",
+   "blurb": "The licence to run a demat account. Thirteen units told through Meera, her grandmother's paper shares and her first demat account, with charts for settlement, pledge and corporate actions.",
    "qs": 100,
    "marks": 100,
    "mins": 120,
    "pass_": 0,
    "pass": 60,
    "neg": "25% of marks",
-   "units": 12,
-   "facts": 100,
-   "pages": 34,
+   "units": 13,
+   "facts": 74,
+   "pages": 61,
    "track": "nism-market"
   },
   {
@@ -292,16 +292,16 @@
    "title": "Portfolio Managers",
    "short": "Portfolio Managers",
    "tag": "XXI-B",
-   "blurb": "For PMS fund managers: portfolio construction, equity and bond strategies, risk, performance measurement and the SEBI rules you operate under.",
+   "blurb": "The licence for principal officers and fund managers at portfolio managers. Twenty-one units from the real NISM outline, with stories, charts for risk, frontier, SML, immunisation and attribution.",
    "qs": 120,
    "marks": 150,
    "mins": 180,
    "pass_": 0,
    "pass": 60,
    "neg": "25% of marks",
-   "units": 12,
-   "facts": 129,
-   "pages": 37,
+   "units": 21,
+   "facts": 155,
+   "pages": 120,
    "track": "nism-alt"
   }
  ]
