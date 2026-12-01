@@ -1018,7 +1018,7 @@ body.kb-open { padding-bottom: 0; }
 @media (min-width: 761px) { .m-up { bottom: 24px; } }
 .m-off { position: fixed; left: 12px; right: 12px; top: calc(76px + env(safe-area-inset-top)); z-index: 95; padding: 12px 16px; border-radius: 14px; background: #2B2118; color: #fff; font: 700 14px/1.4 var(--font); text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
 .m-off.ok { background: #2F8F5B; }
-.m-a2hs { position: fixed; left: 12px; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 36; display: flex; gap: 10px; align-items: center; padding: 12px 14px; border-radius: 16px; background: #fff; border: 3px solid #2B2118; box-shadow: 0 4px 0 #2B2118; font: 600 14px/1.4 var(--font); }
+.m-a2hs { touch-action: manipulation; cursor: pointer; position: fixed; left: 12px; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 9999; display: flex; gap: 10px; align-items: center; padding: 12px 14px; border-radius: 16px; background: #fff; border: 3px solid #2B2118; box-shadow: 0 4px 0 #2B2118; font: 600 14px/1.4 var(--font); }
 .m-a2hs span { flex: 1; } .m-a2hs button { width: 44px; height: 44px; border: 0; background: transparent; font-size: 26px; cursor: pointer; }
 @media (max-width: 760px) {
   .kpi-t small, .kpi-t span, .grow small, .ar-nm, .ar-meta, .ar-badge, .pv-k, .pv-ring small, .pv-frame small, .nw-hot, .tabs a small { font-size: 12px !important; }
@@ -1028,3 +1028,6 @@ body.kb-open { padding-bottom: 0; }
 }
 @media (max-width: 760px) { .kpi-t small, .kpi-t span { letter-spacing: 0 !important; min-width: 0; overflow-wrap: normal; word-break: normal; hyphens: none; } .kpi-t { min-width: 0; } .kpi svg, .kpi .rg { transform: scale(.82); transform-origin: left center; margin-right: -14px; } }
 @media (max-width: 760px) { .kpi-t small { font-size: 11px !important; } }
+
+.nm-plan { display: grid; gap: 6px; } .nm-pr { display: grid; grid-template-columns: 84px 1fr auto; gap: 10px; align-items: center; background: #fff; border: 1px solid #EADFC2; border-radius: 10px; padding: 9px 12px; font-size: 14px; } .nm-pr b { color: #6B5D3F; } .nm-pr i { font-style: normal; font-size: 12px; background: #FFE9A8; color: #6B5D3F; border-radius: 99px; padding: 2px 8px; }
+@media (max-width: 560px) { .nm-pr { grid-template-columns: 1fr; gap: 2px; } }
