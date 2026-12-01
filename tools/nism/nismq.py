@@ -1,10 +1,10 @@
 import random, zlib, json
 from numgen import G
 def rs(*k): return random.Random(zlib.crc32("|".join(map(str, k)).encode()))
-FORMS = {1: {"t2d": .5, "d2t": .5}, 2: {"d2t": .35, "t2d": .2, "mt": .45}, 3: {"scen": .45, "mt": .35, "d2t": .2}, 4: {"scen": .4, "mt": .3, "mis": .3}, 5: {"scen": .25, "mis": .4, "num": .35}}
+FORMS = {1: {"t2d": .5, "d2t": .5}, 2: {"d2t": .3, "t2d": .15, "mt": .45, "num": .1}, 3: {"scen": .35, "mt": .3, "d2t": .15, "num": .2}, 4: {"scen": .3, "mt": .25, "mis": .2, "num": .25}, 5: {"scen": .25, "mis": .4, "num": .35}}
 LEVELS = {1: "Foundation", 2: "Core", 3: "Applied", 4: "Exam level", 5: "Beyond exam"}
 def alloc(units, Q):
-    raw = [u["w"] * Q / 100 for u in units]; n = [int(x) for x in raw]
+    tw = sum(u["w"] for u in units); raw = [u["w"] * Q / tw for u in units]; n = [int(x) for x in raw]
     rem = Q - sum(n); order = sorted(range(len(units)), key=lambda i: raw[i] - n[i], reverse=True)
     for i in order[:rem]: n[i] += 1
     return n

@@ -1,6 +1,6 @@
 import json, os, subprocess, sys, importlib
 sys.path.insert(0, os.path.dirname(__file__))
-import pdfgen, nismq, authored
+import pdfgen, nismq, authored, hooks
 REPO = os.environ.get("UCW_REPO", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..") + "/")
 KEYS = os.environ.get("UCW_KEYS", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "private-keys") + "/")
 os.makedirs(KEYS, exist_ok=True)
@@ -33,7 +33,7 @@ def build(mod, num):
     out["mocks"] = [[{k: v for k, v in q.items() if k in ("u", "p", "o", "m", "c")} for q in m["qs"]] for m in mocks]
     if any(cases): out["cases"] = cases
     json.dump(out, open(REPO + f"functions/content/nism/{E['id']}.json", "w"), ensure_ascii=False, separators=(",", ":"))
-    pdf = REPO + f"assets/nism/{E['id']}-study-guide.pdf"; pdfgen.build_pdf(pdf, E)
+    pdf = REPO + f"assets/nism/{E['id']}-study-guide.pdf"; pdfgen.build_pdf(pdf, E, hooks.hooks_for(E["id"], E["units"]))
     return dict(id=E["id"], series=E["series"], code=E["code"], title=E["title"], short=E.get("short", E["title"]), tag=E["tag"], blurb=E["blurb"], qs=E["qs"], marks=E["marks"], mins=E["mins"], pass_=0, **{"pass": E["pass"]}, neg=E["neg"], units=len(E["units"]), facts=sum(len(u["facts"]) for u in E["units"]), pages=pages(pdf), track=E["track"])
 if __name__ == "__main__":
     from specs import SPECS, TRACKS

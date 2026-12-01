@@ -143,4 +143,35 @@ def g_dpi(r):
     d = r.choice([5, 8, 12, 20]); p = r.choice([10, 20, 25, 40]); x = d / p
     return (f"An AIF has called ₹{p} crore from investors and distributed ₹{d} crore. What is DPI (distributions to paid-in capital)?", fmt(x), wrongs(r, x, fmt), f"DPI = {d} ÷ {p} = {fmt(x)}.")
 
+
+
+def g_fwd(r):
+    sp = r.choice([83.5, 84.25, 85.0, 86.4]); ri = r.choice([6, 6.5, 7]); rf = r.choice([3.5, 4, 4.5]); m = r.choice([3, 6, 12]); t = m / 12
+    x = sp * (1 + ri / 100 * t) / (1 + rf / 100 * t); wrong = [sp * (1 + (ri - rf) / 100 * t), sp * (1 + ri / 100 * t), sp * (1 - (ri - rf) / 100 * t)]
+    return (f"USD/INR spot is ₹{sp}. Interest rates are {ri}% in India and {rf}% in the US. What is the {m}-month forward rate by interest rate parity (simple interest)?", inr(x, 2), [inr(v, 2) for v in wrong], f"Forward = {sp} × (1 + {ri}% × {fmt(t)}) ÷ (1 + {rf}% × {fmt(t)}) = {inr(x,2)}. Subtracting the rates directly or ignoring the dollar rate gives the other options.")
+def g_hedge(r):
+    amt = r.choice([150000, 250000, 400000, 1200000]); side = r.choice(["exporter", "importer"]); n = amt / 1000
+    act = "sell" if side == "exporter" else "buy"; opp = "buy" if side == "exporter" else "sell"
+    return (f"An {side} has a USD {amt:,} exposure due in two months. Each USDINR futures lot is USD 1,000. To hedge, the firm should", f"{act} {fmt(n,0)} lots", [f"{opp} {fmt(n,0)} lots", f"{act} {fmt(n*1000,0)} lots", f"{act} {fmt(n/10,0)} lots"], f"Lots = {amt:,} ÷ 1,000 = {fmt(n,0)}. An exporter receives dollars and fears a weaker dollar, so sells; an importer pays dollars and buys.")
+def g_fpx(r):
+    sp = r.choice([22000, 24500, 25800]); rate = r.choice([6, 7, 9]); m = r.choice([1, 2, 3]); x = sp * (1 + rate / 100 * m / 12)
+    return (f"Nifty spot is {fmt(sp,0)}. With a financing rate of {rate}% a year and no dividends, what is the fair value of the {m}-month futures contract (simple interest)?", fmt(x, 2), [fmt(sp, 2), fmt(sp * (1 + rate / 100), 2), fmt(sp * (1 - rate / 100 * m / 12), 2)], f"Fair value = spot × (1 + r × t) = {fmt(sp,0)} × (1 + {rate}% × {m}/12) = {fmt(x,2)}.")
+def g_dur(r):
+    p = r.choice([100, 98, 105]); md = r.choice([4, 6, 7.5]); dy = r.choice([0.5, 1.0, 0.25]); up = r.choice([True, False]); ch = md * dy / 100 * p
+    return (f"A bond priced at ₹{p} has modified duration {md}. If its yield {'rises' if up else 'falls'} by {dy} percentage point, the approximate price change is", ("a fall of " if up else "a rise of ") + inr(ch, 2), [("a rise of " if up else "a fall of ") + inr(ch, 2), ("a fall of " if up else "a rise of ") + inr(ch * 10, 2), ("a fall of " if up else "a rise of ") + inr(ch / 10, 2)], f"Change ≈ modified duration × Δyield × price = {md} × {dy}% × {p} = {inr(ch,2)}. Price and yield move in opposite directions.")
+def g_beta(r):
+    pv = r.choice([2, 3, 5]) * 1e7; b = r.choice([0.8, 1.1, 1.25]); ix = r.choice([24000, 25000]); lot = 65; n = b * pv / (ix * lot)
+    return (f"A portfolio of ₹{pv/1e7:.0f} crore has a beta of {b}. Nifty is at {ix:,} and a futures lot is {lot} units. About how many lots must be sold to fully hedge market risk?", f"{n:,.0f}", [f"{pv/(ix*lot):,.0f}", f"{n*b:,.0f}", f"{n/10:,.0f}"], f"Lots = beta × portfolio ÷ (index × lot) = {b} × {pv/1e7:.0f} crore ÷ ({ix:,} × {lot}) ≈ {n:,.0f}. Ignoring beta gives {pv/(ix*lot):,.0f}.")
+def g_mtm(r):
+    q = r.choice([2, 5, 10]); e = r.choice([85.2, 85.6, 84.9]); sx = round(e + r.choice([0.15, -0.20, 0.30]), 2); x = (sx - e) * 1000 * q
+    return (f"You are long {q} lots of USDINR (USD 1,000 each) bought at ₹{e}. The day's settlement price is ₹{sx}. The mark-to-market on your account is", ("credit of " if x > 0 else "debit of ") + inr(abs(x), 0), [("debit of " if x > 0 else "credit of ") + inr(abs(x), 0), ("credit of " if x > 0 else "debit of ") + inr(abs(x) / 1000, 2), ("credit of " if x > 0 else "debit of ") + inr(abs(x) / q, 0)], f"({sx} − {e}) × 1,000 × {q} = {fmt(x,0)}.")
+def g_pvbp(r):
+    px = r.choice([100, 95]); md = r.choice([4.5, 6]); x = px * md * 0.0001
+    return (f"A bond at ₹{px} has modified duration {md}. Its price value of a basis point (PVBP) per ₹{px} of face value is about", inr(x, 4), [inr(x * 100, 2), inr(x / 10, 4), inr(x * 10, 3)], f"PVBP = price × modified duration × 0.0001 = {px} × {md} × 0.0001 = {inr(x,4)}.")
+def g_ytmr(r):
+    f = 100; c = r.choice([6, 8]); p = r.choice([95, 102]); n = r.choice([4, 5]); y = (c + (f - p) / n) / ((f + p) / 2) * 100
+    return (f"A bond of face value ₹100 pays {c}% annual coupon, trades at ₹{p} and matures in {n} years. The approximate yield to maturity is", f"{fmt(y)}%", [f"{fmt(c*100/p)}%", f"{fmt(c)}%", f"{fmt(y+2)}%"], f"Approx YTM = (coupon + (face − price)/years) ÷ ((face + price)/2) = ({c} + {fmt((f-p)/n)}) ÷ {fmt((f+p)/2)} = {fmt(y)}%. Current yield ({fmt(c*100/p)}%) ignores the gain or loss at maturity.")
+def g_ratio(r):
+    a, b = r.choice([120, 240]), r.choice([40, 60]); roe = r.choice([10, 15]); x = a / b
+    return (f"A company has current assets of ₹{a} crore and current liabilities of ₹{b} crore. Its current ratio is", fmt(x), [fmt(b / a), fmt(x + 1), fmt(x * 10)], f"Current ratio = current assets ÷ current liabilities = {a} ÷ {b} = {fmt(x)}.")
 G = {k[2:]: v for k, v in globals().items() if k.startswith("g_")}

@@ -1,0 +1,18 @@
+"""NISM V-A rebuilt on the current official 12-unit outline (revised January 2025), with full chapters."""
+import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "deep"))
+import copy, ex_va
+from va_a import U1, U2, U3, U4
+from va_b import U5, U6, U7, U8
+from va_c import U9, U10, U11, U12
+EX = copy.deepcopy(ex_va.EX)
+EX.update(
+ blurb="The licence to distribute mutual funds in India. Twelve units on NISM's current outline, written as full chapters, with worked examples and exam traps.",
+ intro="NISM Series V-A is the mandatory certification for anyone who sells or advises on mutual fund schemes in India as a distributor. This guide follows the current twelve-unit outline (revised January 2025) and reads like a short book: each unit is a full chapter with worked examples, then key terms, quick checks and a cheat sheet. It also flags where the 2026 SEBI Mutual Fund Regulations changed the rules.",
+ glance=[["Format", "Computer-based, multiple-choice questions"], ["Questions and marks", "100 questions, 1 mark each, 100 marks"], ["Duration", "2 hours"], ["Passing score", "50 marks (50%)"], ["Negative marking", "None. Always attempt every question."], ["Certificate validity", "Three years; renew through NISM CPE or by passing again"], ["Exam fee", "₹1,500 plus payment gateway charges (check cert.nism.ac.in)"], ["Where it leads", "AMFI registration (ARN) to distribute mutual funds"]],
+ checklist=["Re-read units 9 and 12 (the two largest, 15% each).", "Redo every wrong answer from your mocks.", "Say the six riskometer levels and the SEBI equity category rules from memory.", "Write the tax rates and holding periods on one page: 12 months, 20%, 12.5%, ₹1.25 lakh.", "Practise NAV, CAGR, Sharpe, Treynor and alpha until each takes 30 seconds.", "Take a full mock in one two-hour sitting."],
+ note="Unit weights follow the last outline NISM published (August 2021 annexure); NISM has not republished weights for the January 2025 revision, so treat them as a guide. Rules changed on 1 April 2026 with the SEBI (Mutual Funds) Regulations, 2026. Where this guide mentions a number that moved, it says so. Check the latest NISM workbook and SEBI circulars before your exam.",
+ sheet=[("SEBI equity category rules", [["Category", "Minimum rule"], ["Large cap", "80% in the top 100 stocks by market capitalisation"], ["Mid cap", "65% in stocks ranked 101 to 250"], ["Small cap", "65% in stocks ranked 251 onwards"], ["Large and mid cap", "35% large cap and 35% mid cap"], ["Multi cap", "25% each in large, mid and small cap"], ["Flexi cap", "65% in equity, any market cap"], ["Focused", "Up to 30 stocks"], ["ELSS", "80% equity; 3-year lock-in"]]),
+  ("Formulas", [["Item", "Formula"], ["NAV", "(Assets − liabilities) ÷ units outstanding"], ["Absolute return", "(End − Start) ÷ Start"], ["CAGR", "(End ÷ Start)^(1/years) − 1"], ["Sharpe", "(Rp − Rf) ÷ standard deviation"], ["Treynor", "(Rp − Rf) ÷ beta"], ["Alpha", "Rp − [Rf + β(Rm − Rf)]"], ["Exit load", "Redemption value × load %"]]),
+  ("Tax snapshot (resident individuals, latest Finance Act at writing)", [["Item", "Rule"], ["Equity-oriented, up to 12 months", "Short-term gain at 20%"], ["Equity-oriented, over 12 months", "Long-term gain above ₹1.25 lakh a year at 12.5%"], ["Specified debt funds bought from April 2023", "Gain at slab rate"], ["Other non-equity funds, over 24 months", "12.5% without indexation"], ["IDCW", "Slab rate; TDS 10% above ₹10,000"], ["STT", "0.001% on redemption of equity-oriented units"], ["Stamp duty", "0.005% on purchase of units"]])],
+ units=[U1, U2, U3, U4, U5, U6, U7, U8, U9, U10, U11, U12])
+for u in EX["units"]: u["facts"] = u.pop("cards"); u.setdefault("visuals", [])
