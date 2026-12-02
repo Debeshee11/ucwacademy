@@ -15,6 +15,17 @@ const STAGES = [
   ["Aptitude", "Numbers, logic and reading", 25], ["Role knowledge", "Questions on the craft of your role", 30], ["Work sample", "One real task, answered in writing", 50],
   ["Judgement and behaviour", "Workplace scenarios and two short stories", 25], ["Video introduction", "A short recording so we can meet you", 15]
 ];
+/* Soft pointers into the Academy. Guests can open all of these without an account. */
+const AC = p => `./#/${p}${p.includes("?") ? "&" : "?"}from=careers`;
+const PREP = {
+  1: () => ({ t: "Warm up your numbers", d: "Five quick questions a day keep percentages and ratios fresh. No account needed.", a: AC("quiz/daily"), b: "Try the Daily five" }),
+  2: r => ({ er: { t: "Brush up on research", d: "The Research Analyst (NISM XV) prep covers valuation, ratios and the rules analysts follow.", a: AC("nism/nism-xv"), b: "Open Research Analyst prep" },
+    bd: { t: "Learn the products you will pitch", d: "Mutual Fund Distributor prep covers the products, the rules and what you may and may not say to clients.", a: AC("nism/nism-v-a"), b: "Open Distributor prep" },
+    rm: { t: "Know your client toolkit", d: "Investment Adviser prep covers risk profiling, goals, suitability and tax.", a: AC("nism/nism-x-a"), b: "Open Adviser prep" },
+    ai: { t: "See the domain you will build for", d: "Practice questions on how money, risk and advice work, so your models make sense to the people who use them.", a: AC("practice"), b: "Open Practice" } }[r]),
+  3: r => ({ t: r === "er" ? "Practise reading numbers" : "Practise real client situations", d: r === "er" ? "Money calculators to test ratios and returns by hand." : "Short client scenarios in the Client lab. Think, answer, compare.", a: AC(r === "er" ? "tools" : "lab"), b: r === "er" ? "Open calculators" : "Open Client lab" }),
+  4: () => ({ t: "Practise good judgement", d: "Client lab scenarios are built around the same trade-offs: honesty, suitability and speaking up.", a: AC("lab"), b: "Open Client lab" })
+};
 const KEY = "uc.ctok";
 const store = { get: () => { try { return localStorage.getItem(KEY) || ""; } catch { return ""; } }, set: v => { try { localStorage.setItem(KEY, v); } catch {} } };
 
@@ -28,10 +39,10 @@ const tokenNow = () => { const t = qs().t || store.get(); if (qs().t) store.set(
 
 /* ---------- shell ---------- */
 const shell = (...kids) => h("div", { class: "cr" },
-  h("header", { class: "cr-top" }, h("a", { class: "brand", href: "#/careers" }, h("img", { src: "assets/mark.svg", alt: "", width: 28, height: 28 }), h("span", { class: "bt" }, h("b", {}, "UpperCrust"), h("i", {}, "Careers"))),
-    h("a", { class: "cr-home", href: "./" }, "UpperCrust Academy")),
+  h("header", { class: "cr-top" }, h("a", { class: "brand", href: "#/careers" }, h("img", { src: "assets/mark.svg", alt: "", width: 28, height: 28 }), h("span", { class: "bt" }, h("b", {}, "UCW"), h("i", {}, "Careers"))),
+    h("a", { class: "cr-home", href: "./#/?from=careers" }, "UpperCrust Academy")),
   h("main", { class: "cr-main", id: "main" }, kids),
-  h("footer", { class: "cr-foot" }, h("span", {}, "Every application gets a reply."), h("a", { href: "mailto:" + CONTACT_EMAIL }, CONTACT_EMAIL), h("a", { href: "#/privacy" }, "Privacy")));
+  h("footer", { class: "cr-foot" }, h("span", {}, "Every application gets a reply."), h("a", { href: "mailto:" + CONTACT_EMAIL }, CONTACT_EMAIL), h("a", { href: "#/privacy" }, "Privacy"), h("a", { href: "./#/?from=careers" }, "A part of UpperCrust Academy")));
 const note = (kind, text) => h("p", { class: "cr-note " + kind, role: kind === "err" ? "alert" : "status" }, text);
 const spin = t => h("p", { class: "cr-wait" }, h("i", { class: "cr-dot" }), t || "Loading…");
 
@@ -53,6 +64,8 @@ function landing() {
       h("a", { class: "btn primary", href: "#/careers/apply" }, "Apply now"), h("a", { class: "cr-link", href: "#/careers/me" }, "Already applied? Continue")),
     h("section", {}, h("h2", { class: "cr-h" }, "Open roles"), h("div", { class: "cr-roles" }, cards)),
     h("section", {}, h("h2", { class: "cr-h" }, "How it works"), h("ol", { class: "cr-steps" }, steps), h("p", { class: "cr-sub" }, "Then we review everything, shortlist, and invite people to interviews.")),
+    h("section", { class: "cr-acad" }, h("div", {}, h("small", {}, "From UpperCrust Academy"), h("h2", { class: "cr-h" }, "Prepare while you apply"), h("p", { class: "cr-sub" }, "UCW Careers is run by UpperCrust Academy, where students learn money, markets and advice through short lessons, daily practice and NISM exam prep. Using it is your choice and has no effect on your application.")),
+      h("a", { class: "btn ghost", href: AC("practice"), target: "_blank", rel: "noopener" }, "See the Academy")),
     h("section", {}, h("h2", { class: "cr-h" }, "Questions"), h("div", {}, faq)));
 }
 
@@ -65,7 +78,7 @@ function applyPage() {
   const lv = h("div", { class: "cr-seg", role: "radiogroup", "aria-label": "Type" }, Object.entries(LEVELS).map(([k, v]) => h("button", { type: "button", role: "radio", "aria-checked": String(k === st.level), class: k === st.level ? "on" : "", on: { click: ev => { st.level = k; lv.querySelectorAll("button").forEach(b => { b.classList.remove("on"); b.setAttribute("aria-checked", "false"); }); ev.currentTarget.classList.add("on"); ev.currentTarget.setAttribute("aria-checked", "true"); } } }, v)));
   const file = h("input", { type: "file", id: "cv", accept: ".pdf,.doc,.docx,application/pdf", class: "cr-file" }), fnote = h("small", { class: "cr-hint" }, "PDF or Word, up to 4 MB.");
   file.addEventListener("change", () => { const f = file.files[0]; st.cv = null; if (!f) return; if (f.size > 4 * 1024 * 1024) { fnote.textContent = "That file is larger than 4 MB. Please compress it or upload a shorter CV."; fnote.className = "cr-hint bad"; file.value = ""; return; } fnote.className = "cr-hint ok"; fnote.textContent = `${f.name} (${Math.round(f.size / 1024)} KB)`; st.cv = f; });
-  const consent = h("input", { type: "checkbox", id: "consent" });
+  const consent = h("input", { type: "checkbox", id: "consent" }), mkt = h("input", { type: "checkbox", id: "mkt" });
   const form = h("form", { class: "cr-form", novalidate: true, on: { submit: async ev => {
     ev.preventDefault(); clear(err); const v = id => (form.querySelector("#" + id)?.value || "").trim();
     const role = sel.value, level = st.level;
@@ -78,7 +91,7 @@ function applyPage() {
     btn.disabled = true; btn.textContent = "Submitting…";
     try {
       const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).replace(/^[^]*?;base64,/, "")); r.onerror = () => rej(new Error("Could not read that file.")); r.readAsDataURL(st.cv); });
-      const out = await api("careersApply", { name: v("name"), email: v("email"), phone: v("phone"), city: v("city"), role, level, edu: v("edu"), org: v("org"), exp: v("exp"), why: v("why"), links: { li: v("li"), gh: v("gh"), pf: v("pf") }, cv: { name: st.cv.name, b64 }, consent: true, hp: v("hp"), src: q.src || "" });
+      const out = await api("careersApply", { name: v("name"), email: v("email"), phone: v("phone"), city: v("city"), role, level, edu: v("edu"), org: v("org"), exp: v("exp"), why: v("why"), links: { li: v("li"), gh: v("gh"), pf: v("pf") }, cv: { name: st.cv.name, b64 }, consent: true, mkt: mkt.checked, hp: v("hp"), src: q.src || "" });
       if (out.resent) return root().replaceChildren(done(null, v("email")));
       if (out.link) store.set(out.link.split("t=")[1]);
       root().replaceChildren(done(out.link, v("email")));
@@ -91,15 +104,18 @@ function applyPage() {
       inp("why", "In two lines: why this role?", { tag: "textarea", rows: 3, max: 600 })),
     h("div", { class: "cr-hp", "aria-hidden": "true" }, h("input", { id: "hp", tabindex: "-1", autocomplete: "off" })),
     h("label", { class: "cr-cons" }, consent, h("span", {}, "I agree that UpperCrust Wealth may store and process my details, CV and test results to assess my application, as set out in the ", h("a", { href: "#/privacy" }, "privacy notice"), ".")),
+    h("label", { class: "cr-cons cr-opt" }, mkt, h("span", {}, "Optional: send me occasional learning tips and the date of the next internship season from UpperCrust Academy. You can say stop at any time.")),
     err, btn);
-  return shell(h("a", { class: "cr-back", href: "#/careers" }, icon("left", 16), "All roles"), h("h1", { class: "cr-h1" }, "Apply to UpperCrust"), h("p", { class: "cr-lead" }, "It takes five minutes. Then you will get a private link to take the five stages at your own pace."), form);
+  return shell(h("a", { class: "cr-back", href: "#/careers" }, icon("left", 16), "All roles"), h("h1", { class: "cr-h1" }, "Apply to UCW Careers"), h("p", { class: "cr-lead" }, "It takes five minutes. Then you will get a private link to take the five stages at your own pace."), form);
 }
 function done(link, email) {
   const copy = h("button", { class: "btn ghost sm", type: "button", on: { click: async () => { try { await navigator.clipboard.writeText(link); copy.textContent = "Copied"; } catch { copy.textContent = "Select and copy"; } } } }, "Copy link");
   return shell(h("section", { class: "cr-done" }, h("span", { class: "cr-tick" }, icon("check", 34)), h("h1", { class: "cr-h1" }, link ? "Application received" : "You have already applied"),
     link ? h("p", { class: "cr-lead" }, "Thank you. Your private link is below. It is how you come back to take the stages and see your status.") : h("p", { class: "cr-lead" }, `We have emailed your link again to ${email}. Open it to continue where you left off.`),
     link ? h("div", { class: "cr-link-box" }, h("code", {}, link), copy) : null,
-    link ? [h("a", { class: "btn primary", href: "#/careers/me" }, "Start Stage 1"), h("p", { class: "cr-sub" }, "We have also emailed this link to " + email + ". Keep it safe, and do not share it.")] : null));
+    link ? [h("a", { class: "btn primary", href: "#/careers/me" }, "Start Stage 1"), h("p", { class: "cr-sub" }, "We have also emailed this link to " + email + ". Keep it safe, and do not share it.")] : null,
+    h("aside", { class: "cr-prep" }, h("small", {}, "While you are here"), h("strong", {}, "Warm up before Stage 1"), h("p", {}, "UpperCrust Academy is where students learn money, markets and advice. Try five quick practice questions, and make an account if you want to keep your progress."),
+      h("div", { class: "cr-ra" }, h("a", { class: "btn ghost sm", href: AC("quiz/daily"), target: "_blank", rel: "noopener" }, "Try the Daily five"), h("a", { class: "btn ghost sm", href: AC("signin"), target: "_blank", rel: "noopener" }, "Create your Academy account")))));
 }
 
 /* ---------- your journey ---------- */
@@ -118,10 +134,17 @@ function journey(v, t, msg) {
   const list = h("ol", { class: "cr-path" }, v.stages.map(s => h("li", { class: s.state }, h("span", { class: "cr-pn" }, s.state === "done" ? icon("check", 18) : String(s.n)),
     h("div", {}, h("strong", {}, s.name), h("span", {}, s.blurb), h("em", {}, s.mins + " min")), s.state === "open" ? h("button", { class: "btn primary sm", type: "button", on: { click: () => showRules(s) } }, "Start") : s.state === "done" ? h("small", { class: "cr-ok" }, "Done") : h("small", { class: "cr-lk" }, icon("lock", 14)))));
   const open = ["applied", "testing"].includes(v.status);
+  const pr = open && next && PREP[next.n] ? PREP[next.n](v.role) : null;
+  const prep = pr ? h("aside", { class: "cr-prep" }, h("small", {}, "Prepare, at your own pace"), h("strong", {}, pr.t), h("p", {}, pr.d), h("a", { class: "btn ghost sm", href: pr.a, target: "_blank", rel: "noopener" }, pr.b)) : null;
+  const closed = ["closed", "lapsed", "rejected"].includes(v.status);
+  const after = open ? null : h("aside", { class: "cr-prep" }, h("small", {}, closed ? "Keep growing" : "While you wait"),
+    h("strong", {}, closed ? "Build the skills and come back stronger" : "Make good use of the wait"),
+    h("p", {}, closed ? "UpperCrust Academy has short lessons, practice and certificates in money, markets and advice. Many of our best applicants return after a season of practice." : "UpperCrust Academy has short lessons and daily practice in money, markets and advice. Five minutes a day adds up."),
+    h("div", { class: "cr-ra" }, h("a", { class: "btn primary sm", href: AC(""), target: "_blank", rel: "noopener" }, "Explore the Academy"), h("a", { class: "btn ghost sm", href: AC("quiz/daily"), target: "_blank", rel: "noopener" }, "Try the Daily five")));
   return h("div", {}, msg ? note("ok", msg) : null, h("p", { class: "cr-kick" }, `${v.roleName} · ${v.levelName}`), h("h1", { class: "cr-h1" }, `Hello, ${String(v.name).split(" ")[0]}`),
     h("div", { class: "cr-status " + (open ? "" : v.status) }, h("b", {}, open ? "Where you stand" : "Status"), h("p", {}, v.text)),
     open ? list : h("ol", { class: "cr-path" }, v.stages.filter(s => s.state === "done").map(s => h("li", { class: "done" }, h("span", { class: "cr-pn" }, icon("check", 18)), h("div", {}, h("strong", {}, s.name), h("span", {}, "Completed"))))),
-    rules, next ? null : null, h("p", { class: "cr-sub" }, "Keep this link private. Anyone who has it can open your application."));
+    rules, prep, after, h("p", { class: "cr-sub" }, "Keep this link private. Anyone who has it can open your application."));
 }
 
 /* ---------- a timed stage ---------- */
@@ -210,7 +233,7 @@ export function mount(el) {
   rootEl = el; document.body.classList.add("cr-body");
   const go = async () => {
     const sub = (location.hash.replace(/^#\/careers\/?/, "").split("?")[0] || "").replace(/\/$/, ""), m = sub.match(/^test\/([1-5])$/);
-    document.title = "Careers · UpperCrust Wealth"; window.scrollTo(0, 0);
+    document.title = "UCW Careers · UpperCrust Wealth"; window.scrollTo(0, 0);
     if (!m) exitFs();
     let view;
     try { view = m ? await testPage(+m[1]) : sub === "apply" ? applyPage() : sub === "me" ? await portal() : landing(); } catch (e) { console.error(e); view = shell(note("err", "Something went wrong. Please reload.")); }
