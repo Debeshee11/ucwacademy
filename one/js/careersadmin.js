@@ -77,6 +77,7 @@ export function page() {
         h("p", { class: "small" }, h("b", {}, "Question bank: "), s.ready ? `uploaded ${ago(s.updated)}.` : "not uploaded. Upload careers-bank.json below. Candidates cannot start until it is."), h("button", { class: "btn ghost sm", type: "button", on: { click: () => file.click() } }, s.ready ? "Replace question bank" : "Upload question bank"), file, msg,
         h("p", { class: "small" }, h("b", {}, "AI marking of the work sample: "), s.ai ? "on" : "off (keyword first-pass only; a person confirms each score)."),
         h("p", { class: "small" }, h("b", {}, "Emails: "), `${s.mail.length} recent in the queue. They go out once the Firebase "Trigger Email" extension is installed (see CAREERS-SETUP.md). Until then, copy a candidate's link from their page.`),
+        h("p", { class: "small" }, h("b", {}, "Reminders: "), "run this once a day. It sends reminders, closes stale applications and emails you the overdue list.", " ", h("button", { class: "btn ghost sm", type: "button", on: { click: async e => { e.target.disabled = true; try { const r = await call("careersDaily"); e.target.textContent = `Done: ${r.reminders} reminders, ${r.lapsed} closed, ${r.overdue} overdue`; } catch (x) { e.target.textContent = x.message; } } } }, "Run reminders now")),
         s.mail.length ? h("ul", { class: "ca-mail" }, s.mail.slice(0, 8).map(m => h("li", {}, `${m.kind} to ${m.to} · ${m.state} · ${ago(m.at)}`))) : null));
     } catch (e) { clear(setup).append(h("p", { class: "error" }, e.message)); }
   }
