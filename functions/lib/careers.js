@@ -273,7 +273,8 @@ exports.careersBankStatus = R.https.onCall(async (data, ctx) => {
 });
 
 /* ---------------- DAILY: reminders and the "nobody goes unanswered" digest ---------------- */
-exports.careersDaily = functions.region("asia-south1").runWith({ timeoutSeconds: 300, memory: "512MB" }).pubsub.schedule("0 10 * * *").timeZone("Asia/Kolkata").onRun(async () => {
+exports.careersDaily = functions.region("asia-south1").runWith({ timeoutSeconds: 300, memory: "512MB" }).https.onCall(async (data, ctx) => {
+  needAdmin(ctx);
   const now = Date.now(); let n1 = 0, n2 = 0, lp = 0;
   const open = await db.collection("apps").where("status", "in", C.OPEN).limit(2000).get();
   for (const d of open.docs) {
@@ -288,5 +289,5 @@ exports.careersDaily = functions.region("asia-south1").runWith({ timeoutSeconds:
   const late = done.docs.filter(d => now - (d.get("completedAt") || 0) > C.SLA_DAYS * DAY);
   if (late.length && ADMIN_EMAILS[0]) await queueMail("digest", { name: "Admin", email: ADMIN_EMAILS[0], role: "er", level: "job" }, { to: ADMIN_EMAILS[0], over: late.length, list: late.slice(0, 15).map(d => `- ${d.get("name")} (${C.ROLES[d.get("role")]}, ${C.LEVELS[d.get("level")]})`).join("\n") });
   console.log("careersDaily", { n1, n2, lapsed: lp, overdue: late.length });
-  return null;
+  return { reminders: n1 + n2, lapsed: lp, overdue: late.length };
 });
