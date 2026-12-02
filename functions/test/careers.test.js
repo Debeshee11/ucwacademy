@@ -110,9 +110,9 @@ test("full journey, marking, composite, decisions and the digest", async () => {
   const stale = [...store].find(([p, d]) => p.startsWith("apps/") && d.email === "asha@example.com")[0]; store.get(stale).last = Date.now() - 4 * 86400e3;
   const old = [...store].find(([p, d]) => p.startsWith("apps/") && d.email === "ravi@example.com")[0]; store.get(old).status = "tested"; store.get(old).completedAt = Date.now() - 9 * 86400e3;
   const before = [...store].filter(([p]) => p.startsWith("mail/")).length;
-  await E.careersDaily();
+  await E.careersDaily({}, admin);
   const kinds = [...store].filter(([p]) => p.startsWith("mail/")).map(([, d]) => d.kind); assert.ok(kinds.includes("nudge1")); assert.ok(kinds.includes("digest")); assert.ok([...store].filter(([p]) => p.startsWith("mail/")).length > before);
-  await E.careersDaily(); assert.equal([...store].filter(([, d]) => d.kind === "nudge1").length, 1, "a reminder is sent once");
+  await E.careersDaily({}, admin); assert.equal([...store].filter(([, d]) => d.kind === "nudge1").length, 1, "a reminder is sent once");
 });
 
 test("marking rules", () => {
