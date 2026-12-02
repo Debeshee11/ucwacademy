@@ -23,6 +23,11 @@ jobs:
       - name: Test marking logic and configuration
         working-directory: functions
         run: npm install --no-audit --no-fund && npm test
+      - name: Optional key for AI marking of written work samples (Careers)
+        env:
+          AIK: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -n "$AIK" ]; then printf 'ANTHROPIC_API_KEY=%s\n' "$AIK" > functions/.env; fi
       - name: Deploy functions and rules
         env:
           SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
