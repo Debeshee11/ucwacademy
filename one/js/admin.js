@@ -14,7 +14,7 @@ const tile = (v, l, sub) => h("div", { class: "ad-tile" }, h("b", {}, v), h("spa
 
 export function admin() {
   const host = h("div", { class: "stack stack-xl" }, h("p", { class: "mute" }, "Loading the numbers…"));
-  Promise.all([call("adminStats"), call("keyStatus"), j("one/data/nism.json"), call("examKeyStatus")]).then(([S, keys, I, ek]) => { paint(host, S, keys, I, ek); host.append(adminReviews()); })
+  Promise.all([call("adminStats"), call("keyStatus"), j("one/data/nism.json"), call("examKeyStatus")]).then(([S, keys, I, ek]) => { paint(host, S, keys, I, ek); host.prepend(h("a", { class: "btn ghost sm", href: "#/careers-admin" }, "Careers pipeline")); host.append(adminReviews()); })
     .catch(e => host.replaceChildren(h("p", { class: "error" }, /permission/.test(e?.code || "") ? "Only the administrator can see this." : "Could not load. " + (e.message || "")), h("button", { class: "btn primary", on: { click: () => location.reload() } }, "Reload")));
   return widePage(h("section", { class: "stack" }, h("div", { class: "eyebrow gold" }, "Administrator"), h("h1", { class: "h1" }, "Growth and exams"), h("p", { class: "mute" }, "Who is joining, who is active, how the NISM mocks are going. ", h("a", { href: "#/team" }, "Open the learner list"))), host);
 }

@@ -38,6 +38,8 @@ import * as Lib from "./library.js";
 import { team } from "./team.js";
 import { errorCard, accountWall, saveNudge } from "./ux.js";
 import { admin } from "./admin.js";
+import * as Careers from "./careers.js";
+import * as CareersAdmin from "./careersadmin.js";
 import * as Nism from "./nism.js";
 import * as NismGuide from "./nismguide.js";
 import { toolsPage, toolPage, toolById } from "./tools.js";
@@ -88,6 +90,7 @@ const ROUTES = [
   [/^disclosures$/, () => legalPage("disclosures"), "", "Disclosures"],
   [/^contact$/, () => contactPage(), "", "Contact us"],
   [/^cert\/([\w-]+)$/, id => C.cert(id), "me", "Certificate", false, "Certificates are issued to a named account."],
+  [/^careers-admin$/, () => (isAdmin() ? CareersAdmin.page() : notFound("Only the administrator can open this.")), "", "Careers admin"],
   [/^admin$/, () => (isAdmin() ? admin() : notFound("Only the administrator can open this.")), "", "Admin"],
   [/^team$/, () => (isAdmin() ? team() : notFound("Only the administrator can open this.")), "", "Team"],
   /* full-screen routes draw into the root themselves */
@@ -119,6 +122,7 @@ const ROUTES = [
 
 let ui = null;
 function route() {
+  if (/^#\/careers(\/|\?|$)/.test(location.hash)) { location.reload(); return; }   /* the careers pages are their own small app */
   const path = location.hash.replace(/^#\/?/, "").split("?")[0].replace(/\/$/, "");
   for (const [re, view, nav, title, focusRoute, acct] of ROUTES) {
     const m = path.match(re);
@@ -150,6 +154,10 @@ async function boot() {
     document.title = "Verify · UpperCrust Academy";
     root.replaceChildren(C.verify(pub[1]));
     addEventListener("hashchange", () => location.reload());
+    return;
+  }
+  if (/^#\/careers(\/|\?|$)/.test(location.hash)) {
+    Careers.mount(root);
     return;
   }
   if (/^#\/contact$/.test(location.hash)) {
