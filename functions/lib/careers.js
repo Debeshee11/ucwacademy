@@ -86,7 +86,7 @@ exports.careersApply = R.https.onCall(async (data, ctx) => {
   const ref = db.collection("apps").doc(), tok = C.newToken();
   if (cv) { const path = `cv/${ref.id}/cv.${cv.kind}`; try { const bn = await putFile(path, cv._buf, { pdf: "application/pdf", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", doc: "application/msword" }[cv.kind]); cv = { path, bucket: bn, kind: cv.kind, size: cv.size, name: cv.name }; } catch (e) { console.error("CV upload failed", e.message); cv = { failed: true, kind: cv.kind, size: cv.size, name: cv.name }; } }
   const links = { li: C.cleanUrl(data?.links?.li), gh: C.cleanUrl(data?.links?.gh), pf: C.cleanUrl(data?.links?.pf) };
-  const a = { name, email, phone, city, role, level, edu: C.cleanText(data?.edu, 120), org: C.cleanText(data?.org, 120), exp: C.cleanText(data?.exp, 40), why: C.cleanText(data?.why, 600), links, cv, src: C.cleanText(data?.src, 40), status: "applied", st: {}, nudges: 0, tok, created: Date.now(), last: Date.now() };
+  const a = { name, email, phone, city, role, level, edu: C.cleanText(data?.edu, 120), org: C.cleanText(data?.org, 120), exp: C.cleanText(data?.exp, 40), why: C.cleanText(data?.why, 600), links, mkt: data?.mkt === true, cv, src: C.cleanText(data?.src, 40), status: "applied", st: {}, nudges: 0, tok, created: Date.now(), last: Date.now() };
   await ref.set(a);
   const link = Mail.link(ref.id, tok);
   await queueMail("ack", { ...a, id: ref.id }, { link });
@@ -260,9 +260,9 @@ exports.careersAdminSet = R.https.onCall(async (data, ctx) => {
 exports.careersAdminExport = RBIG.https.onCall(async (data, ctx) => {
   needAdmin(ctx);
   const snap = await db.collection("apps").limit(5000).get(), q = s => `"${String(s ?? "").replace(/"/g, '""')}"`;
-  const head = ["Name", "Email", "Phone", "City", "Role", "Level", "Status", "Decision", "Composite", "Aptitude", "Role knowledge", "Work sample", "Behaviour", "Video", "Applied", "CV", "LinkedIn", "GitHub", "Portfolio"];
+  const head = ["Name", "Email", "Phone", "City", "Role", "Level", "Status", "Decision", "Composite", "Aptitude", "Role knowledge", "Work sample", "Behaviour", "Video", "Applied", "CV", "LinkedIn", "GitHub", "Portfolio", "Academy updates OK", "Source"];
   const lines = [head.map(q).join(",")];
-  snap.docs.forEach(d => { const a = d.data(), s = a.st || {}, g = n => s[n]?.score ?? ""; lines.push([a.name, a.email, a.phone, a.city, C.ROLES[a.role], C.LEVELS[a.level], a.status, a.dec || "", a.comp ?? "", g(1), g(2), g(3), g(4), g(5), new Date(a.created).toISOString().slice(0, 10), a.cv ? "yes" : "no", a.links?.li || "", a.links?.gh || "", a.links?.pf || ""].map(q).join(",")); });
+  snap.docs.forEach(d => { const a = d.data(), s = a.st || {}, g = n => s[n]?.score ?? ""; lines.push([a.name, a.email, a.phone, a.city, C.ROLES[a.role], C.LEVELS[a.level], a.status, a.dec || "", a.comp ?? "", g(1), g(2), g(3), g(4), g(5), new Date(a.created).toISOString().slice(0, 10), a.cv ? "yes" : "no", a.links?.li || "", a.links?.gh || "", a.links?.pf || "", a.mkt ? "yes" : "no", a.src || ""].map(q).join(",")); });
   return { csv: lines.join("\n"), rows: snap.size };
 });
 
