@@ -101,5 +101,13 @@ service cloud.firestore {
       allow read: if isAdmin();
       allow update, delete: if false;
     }
+
+    // Careers (applications, tests, question bank, outgoing mail). Backend only: candidates act through signed links, the admin through callable functions.
+    match /apps/{id}      { allow read, write: if false; }
+    match /cattempts/{id} { allow read, write: if false; }
+    match /cbank/{id}     { allow read, write: if false; }
+    match /cstats/{id}    { allow read: if isAdmin(); allow write: if false; }
+    match /crate/{id}     { allow read, write: if false; }
+    match /mail/{id}      { allow read, write: if false; }
   }
 }
