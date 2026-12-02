@@ -48,6 +48,13 @@ const strip = a => { const { tok, ...r } = a; return r; };
 const intFlag = n => Math.max(0, Math.min(999, Math.floor(Number(n) || 0)));
 const cleanFlags = f => ({ blur: intFlag(f?.blur), paste: intFlag(f?.paste), fs: intFlag(f?.fs), copy: intFlag(f?.copy) });
 const bucket = () => { try { return admin.storage().bucket(); } catch { return admin.storage().bucket("ucwacademy.firebasestorage.app"); } };
+async function putFile(path, buf, contentType) {
+  let err;
+  for (const n of [null, "ucwacademy.firebasestorage.app", "ucwacademy.appspot.com"]) {
+    try { const b = n ? admin.storage().bucket(n) : bucket(); await b.file(path).save(buf, { contentType, resumable: false }); return n || b.name; } catch (e) { err = e; }
+  }
+  throw err;
+}
 
 /* ---------------- APPLY ---------------- */
 exports.careersApply = R.https.onCall(async (data, ctx) => {
@@ -77,7 +84,7 @@ exports.careersApply = R.https.onCall(async (data, ctx) => {
     cv = { kind, size: buf.length, name: C.cleanText(data.cv.name, 80) || "cv." + kind, _buf: buf };
   }
   const ref = db.collection("apps").doc(), tok = C.newToken();
-  if (cv) { const path = `cv/${ref.id}/cv.${cv.kind}`; await bucket().file(path).save(cv._buf, { contentType: { pdf: "application/pdf", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", doc: "application/msword" }[cv.kind], resumable: false }); cv = { path, kind: cv.kind, size: cv.size, name: cv.name }; }
+  if (cv) { const path = `cv/${ref.id}/cv.${cv.kind}`; try { const bn = await putFile(path, cv._buf, { pdf: "application/pdf", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", doc: "application/msword" }[cv.kind]); cv = { path, bucket: bn, kind: cv.kind, size: cv.size, name: cv.name }; } catch (e) { console.error("CV upload failed", e.message); cv = { failed: true, kind: cv.kind, size: cv.size, name: cv.name }; } }
   const links = { li: C.cleanUrl(data?.links?.li), gh: C.cleanUrl(data?.links?.gh), pf: C.cleanUrl(data?.links?.pf) };
   const a = { name, email, phone, city, role, level, edu: C.cleanText(data?.edu, 120), org: C.cleanText(data?.org, 120), exp: C.cleanText(data?.exp, 40), why: C.cleanText(data?.why, 600), links, cv, src: C.cleanText(data?.src, 40), status: "applied", st: {}, nudges: 0, tok, created: Date.now(), last: Date.now() };
   await ref.set(a);
@@ -154,14 +161,14 @@ async function finish(a, n, att, answers, flags, extra, bank, auto) {
     const sj = items.filter(x => x.s), stars = items.filter(x => !x.s), a1 = C.markSjt(sj, a.id, answers), a2 = C.markStar(answers, stars);
     score = Math.round((0.7 * a1 + 0.3 * a2) * 10) / 10; detail = { sjt: Math.round(a1), star: Math.round(a2), texts: Object.fromEntries(stars.map(x => [x.id, String(answers[x.id] || "")])) };
   } else if (k === "vid") {
-    const text = C.cleanText(extra?.text || answers._text, 3000); let path = "", vsecs = 0;
+    const text = C.cleanText(extra?.text || answers._text, 3000); let path = "", vsecs = 0, vbucket = "";
     if (extra?.video?.b64) {
       const b64 = String(extra.video.b64); if (b64.length > 7e6) fail("invalid-argument", "The video is too large. Please record a shorter one.");
       const buf = Buffer.from(b64, "base64"), vk = C.videoKind(buf); if (!vk) fail("invalid-argument", "The video could not be read. Please try again or write your answers instead.");
-      path = `vid/${a.id}/intro.${vk}`; await bucket().file(path).save(buf, { contentType: vk === "webm" ? "video/webm" : "video/mp4", resumable: false }); vsecs = Math.min(120, Math.round(Number(extra.video.secs) || 0));
+      path = `vid/${a.id}/intro.${vk}`; vbucket = await putFile(path, buf, vk === "webm" ? "video/webm" : "video/mp4"); vsecs = Math.min(120, Math.round(Number(extra.video.secs) || 0));
     }
     if (!path && C.words(text) < 60 && !auto) fail("invalid-argument", "Please record your video, or write at least 60 words in the box.");
-    detail = { video: path, vsecs, text, wc: C.words(text) }; score = null;            /* a person rates the video */
+    detail = { video: path, vbucket, vsecs, text, wc: C.words(text) }; score = null;            /* a person rates the video */
   }
   const now = Date.now(), st = { ...(a.st || {}), [n]: { done: true, score, at: now, secs, flags, auto: !!auto, d: detail } };
   let status = "testing", mailKind = null, mailX = {};
@@ -216,7 +223,7 @@ exports.careersAdminGet = RBIG.https.onCall(async (data, ctx) => {
   const id = String(data?.id || ""), s = await db.doc("apps/" + id).get(); if (!s.exists) fail("not-found", "No such application.");
   const a = { id, ...s.data() }, out = strip(a), at = await db.collection("cattempts").where("appId", "==", id).get();
   out.attempts = {}; at.docs.forEach(d => { const x = d.data(); if (x.submitted) out.attempts[x.n] = { result: x.result || {}, secs: Math.round((x.at - x.startedAt) / 1000) }; });
-  out.hasCv = !!a.cv; out.hasVideo = !!a.st?.[5]?.d?.video;
+  out.hasCv = !!a.cv?.path; out.cvFailed = !!a.cv?.failed; out.hasVideo = !!a.st?.[5]?.d?.video;
   out.link = Mail.link(id, a.tok); out.comp = a.comp ?? null;
   return out;
 });
@@ -226,7 +233,7 @@ exports.careersAdminFile = RBIG.https.onCall(async (data, ctx) => {
   needAdmin(ctx);
   const id = String(data?.id || ""), s = await db.doc("apps/" + id).get(); if (!s.exists) fail("not-found", "No such application.");
   const p = data?.which === "video" ? s.get("st")?.[5]?.d?.video : s.get("cv")?.path; if (!p) fail("not-found", "Nothing was uploaded.");
-  const [buf] = await bucket().file(p).download(), ext = p.split(".").pop();
+  const bn = data?.which === "video" ? s.get("st")?.[5]?.d?.vbucket : s.get("cv")?.bucket; const [buf] = await (bn ? admin.storage().bucket(bn) : bucket()).file(p).download(), ext = p.split(".").pop();
   return { b64: buf.toString("base64"), type: { pdf: "application/pdf", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", doc: "application/msword", webm: "video/webm", mp4: "video/mp4" }[ext] || "application/octet-stream", name: ext === "webm" || ext === "mp4" ? "intro." + ext : "cv." + ext };
 });
 
