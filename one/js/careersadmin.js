@@ -4,7 +4,7 @@ import { h, clear } from "./dom.js";
 import { widePage } from "./ui.js";
 import { fns } from "./fb.js";
 
-const ROLES = { er: "Equity Research", bd: "Business Development", rm: "Relationship Manager", ai: "AI Engineer" }, LEVELS = { intern: "Internship", job: "Job" };
+const ROLES = { er: "Equity Research", bd: "Business Development", rm: "Relationship Manager", ai: "AI Engineer", da: "Data Analyst" }, LEVELS = { intern: "Internship", job: "Job" };
 const STAGES = ["Aptitude", "Role knowledge", "Work sample", "Behaviour", "Video"];
 const STATUS = { applied: "Applied", testing: "Testing", tested: "Tests done", shortlisted: "Shortlisted", interview: "Interview", offer: "Offer", hold: "On hold", rejected: "Rejected", closed: "Knocked out", lapsed: "Lapsed" };
 const call = async (name, data) => { const f = fns(); if (!f) throw new Error("Backend not reachable."); try { return (await f.httpsCallable(name)(data || {})).data; } catch (e) { throw new Error(/permission/.test(e?.code || "") ? "Only the administrator can see this." : e.message || "Failed."); } };
@@ -59,6 +59,9 @@ export function page() {
       h("p", {}, h("a", { href: "mailto:" + a.email }, a.email), "  ·  ", h("a", { href: "tel:" + a.phone }, a.phone)),
       h("p", { class: "small" }, a.edu ? `Education: ${a.edu}. ` : "", a.org ? `Employer: ${a.org}. ` : "", a.exp ? `Experience: ${a.exp}.` : ""), a.why ? h("p", { class: "small" }, h("b", {}, "Why this role: "), a.why) : null,
       h("p", { class: "small" }, a.hasCv ? h("button", { class: "btn ghost sm", type: "button", on: { click: e => getFile("cv", e.currentTarget, (u, f) => { const x = h("a", { href: u, download: f.name, target: "_blank", rel: "noopener" }); document.body.append(x); x.click(); x.remove(); }) } }, "Open CV") : "No CV", " ", link(a.links?.li), " ", link(a.links?.gh), " ", link(a.links?.pf)),
+      a.refNo ? h("p", { class: "small" }, h("b", {}, a.refNo), ` · ${a.pos || ""}`, a.elig?.gradYear ? ` · graduating ${a.elig.gradYear}` : "", a.elig?.certs ? ` · ${a.elig.certs}` : "", a.pay ? ` · last pay ₹${a.pay.last ?? "–"}/month · expects ₹${a.pay.exp ?? "–"}/month` : "") : null,
+      (a.flags || []).length ? h("div", { class: "ca-x small" }, h("b", {}, "Flags for the team: "), (a.flags || []).map(f => h("span", { class: "bad" }, f + ". "))) : null,
+      a.say && Object.keys(a.say).length ? h("details", { class: "ca-x" }, h("summary", {}, "Application answers (stories and role task)"), Object.entries(a.say).map(([k, t]) => h("div", {}, h("small", { class: "mute" }, k), h("pre", { class: "ca-text" }, t)))) : null,
       h("div", { class: "ca-scores" }, STAGES.map((s, i) => h("div", {}, h("small", {}, s), h("b", {}, sc(i + 1)), flag(i + 1))), h("div", { class: "tot" }, h("small", {}, "Composite"), h("b", {}, a.comp == null ? "–" : a.comp.toFixed(1)))),
       at(3).text ? h("details", { open: true, class: "ca-x" }, h("summary", {}, `Work sample (${at(3).wc} words)`), at(3).ai ? h("p", { class: "ca-ai" }, h("b", {}, `AI first-pass ${at(3).ai.score}: `), at(3).ai.summary, at(3).ai.concerns ? h("small", { class: "bad" }, " Concern: " + at(3).ai.concerns) : null) : h("p", { class: "small mute" }, "Keyword first-pass only (no AI key set). Read it and judge."), h("ul", { class: "ca-dims" }, dims(3)), h("pre", { class: "ca-text" }, at(3).text)) : null,
       at(4).texts ? h("details", { class: "ca-x" }, h("summary", {}, `Behaviour: judgement ${at(4).sjt}%, stories ${at(4).star}%`), Object.values(at(4).texts).map(t => h("pre", { class: "ca-text" }, t || "(blank)"))) : null,
@@ -77,7 +80,6 @@ export function page() {
         h("p", { class: "small" }, h("b", {}, "Question bank: "), s.ready ? `uploaded ${ago(s.updated)}.` : "not uploaded. Upload careers-bank.json below. Candidates cannot start until it is."), h("button", { class: "btn ghost sm", type: "button", on: { click: () => file.click() } }, s.ready ? "Replace question bank" : "Upload question bank"), file, msg,
         h("p", { class: "small" }, h("b", {}, "AI marking of the work sample: "), s.ai ? "on" : "off (keyword first-pass only; a person confirms each score)."),
         h("p", { class: "small" }, h("b", {}, "Emails: "), `${s.mail.length} recent in the queue. They go out once the Firebase "Trigger Email" extension is installed (see CAREERS-SETUP.md). Until then, copy a candidate's link from their page.`),
-        h("p", { class: "small" }, h("b", {}, "Reminders: "), "run this once a day. It sends reminders, closes stale applications and emails you the overdue list.", " ", h("button", { class: "btn ghost sm", type: "button", on: { click: async e => { e.target.disabled = true; try { const r = await call("careersDaily"); e.target.textContent = `Done: ${r.reminders} reminders, ${r.lapsed} closed, ${r.overdue} overdue`; } catch (x) { e.target.textContent = x.message; } } } }, "Run reminders now")),
         s.mail.length ? h("ul", { class: "ca-mail" }, s.mail.slice(0, 8).map(m => h("li", {}, `${m.kind} to ${m.to} · ${m.state} · ${ago(m.at)}`))) : null));
     } catch (e) { clear(setup).append(h("p", { class: "error" }, e.message)); }
   }
