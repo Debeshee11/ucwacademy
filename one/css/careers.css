@@ -74,3 +74,8 @@
 .cr-prog { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 16px; } .cr-prog span { flex: 1 1 90px; text-align: center; font: 800 12px var(--font); padding: 8px 6px; border-radius: 12px; border: 2px solid var(--line2); color: #6b5f52; background: #fff; } .cr-prog span.on { border-color: #2B2118; background: #FFE9A8; color: #2B2118; } .cr-prog span.ok { border-color: #8CC9A2; background: #EAF7EF; }
 .cr-nav { display: flex; gap: 10px; justify-content: space-between; margin-top: 4px; } .cr-nav .btn { min-width: 120px; } .cr-nav .btn[hidden] { display: none; }
 .cr-ess { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+/* academy pointers: quiet by design */
+.cr-prep { display: grid; gap: 6px; margin: 16px 0; padding: 14px 16px; border-radius: 18px; background: #FFF8E1; border: 2px dashed #F0D58A; } .cr-prep small { font: 800 12px var(--font); letter-spacing: .06em; text-transform: uppercase; color: var(--gold-ink); } .cr-prep strong { font: 900 16px var(--font); } .cr-prep p { margin: 0; color: #5B4A2E; font-size: 14px; line-height: 1.5; }
+.cr-acad { display: grid; gap: 12px; align-items: center; padding: 18px; border-radius: 20px; background: #FFF8E1; border: 2px solid #F3E2AE; } @media (min-width: 760px) { .cr-acad { grid-template-columns: 1fr auto; } } .cr-acad small { font: 800 12px var(--font); letter-spacing: .06em; text-transform: uppercase; color: var(--gold-ink); } .cr-acad .cr-h { margin: 4px 0; }
+.cr-opt { margin-top: -4px; opacity: .95; } .cr-opt span { font-size: 13px; }
