@@ -2,8 +2,60 @@
    Roles, the five stages, how questions are drawn and shuffled per candidate, how each stage is marked, and the status flow. */
 const crypto = require("crypto");
 
-const ROLES = { er: "Equity Research", bd: "Business Development", rm: "Relationship Manager", ai: "AI Engineer" };
+const ROLES = { er: "Equity Research", bd: "Business Development", rm: "Relationship Manager", ai: "AI Engineer", da: "Data Analyst" };
 const LEVELS = { intern: "Internship", job: "Full-time job" };
+/* Open positions: which roles take applications, and at which level. Everything else is closed (old applications stay readable). */
+const OPEN_POSITIONS = { er: ["intern", "job"], rm: ["intern", "job"], da: ["job"] };
+const CODE = { er: "ER", rm: "RM", da: "DA", bd: "BD", ai: "AI" };
+const positionId = (role, level) => `UC-${CODE[role] || "XX"}-${level === "intern" ? "INT" : "FT"}`;
+const isOpen = (role, level) => !!(OPEN_POSITIONS[role] && OPEN_POSITIONS[role].includes(level));
+const refOf = n => `UC-${new Date().getFullYear()}-${String(n).padStart(5, "0")}`;
+
+/* ---- eligibility: must-have (stops the application), flag (continues, the team sees it) ---- */
+const HOME_CITIES = ["vadodara", "baroda"];
+const GRAD = { min: 2024, max: 2027 }, MIN_WEEKS = 8, MIN_HOURS = 40, MAX_JOIN_DAYS = 30;
+const EXP = ["0", "u6", "6-12", "1-2", "2-3", "3+"];
+const NOT_MATCH = {
+  office: "This role works from our Vadodara office on set days, so we cannot take it forward without that commitment.",
+  city: "This role is based in Vadodara and needs you to be there, so we cannot take it forward unless you can relocate.",
+  grad: `We are looking for graduates of ${GRAD.min} to ${GRAD.max} for this role.`,
+  window: `The internship must run at least ${MIN_WEEKS} weeks, with a clear start and end date.`,
+  hours: `The internship is full-time, at least ${MIN_HOURS} hours a week.`
+};
+/* a: { city, relocate:"yes"|"no", gradYear, office:"yes"|"no", from, to, hours, join, exp, certs }. Returns { stop: "" | message, flags: [text] } */
+function eligibility(role, level, a, now = Date.now()) {
+  a = a || {}; const flags = [], day = 864e5;
+  const city = String(a.city || "").trim().toLowerCase();
+  const local = HOME_CITIES.some(c => city.includes(c));
+  if (!local) { if (a.relocate !== "yes") return { stop: NOT_MATCH.city, flags }; flags.push(`Lives in ${a.city || "another city"}; will relocate`); }
+  const gy = Number(a.gradYear); if (!Number.isInteger(gy) || gy < GRAD.min || gy > GRAD.max) return { stop: NOT_MATCH.grad, flags };
+  if (a.office !== "yes") return { stop: NOT_MATCH.office, flags };
+  if (level === "intern") {
+    const f = Date.parse(a.from), t = Date.parse(a.to), hrs = Number(a.hours);
+    if (!(f >= now - day) || !(t > f) || (t - f) / (7 * day) < MIN_WEEKS - 0.15) return { stop: NOT_MATCH.window, flags };
+    if (!(hrs >= MIN_HOURS && hrs <= 60)) return { stop: NOT_MATCH.hours, flags };
+  } else {
+    const j = Date.parse(a.join); if (!(j >= now - day)) return { stop: "Please enter your earliest joining date, today or later.", flags };
+    if ((j - now) / day > MAX_JOIN_DAYS) flags.push(`Earliest joining is more than ${MAX_JOIN_DAYS} days away`);
+    if (!EXP.includes(String(a.exp))) return { stop: "Please choose your total work experience.", flags };
+    if (["2-3", "3+"].includes(String(a.exp))) flags.push("2 or more years of experience for a fresher role");
+  }
+  if (/nism|cfa|cfp|ca\b|cs\b/i.test(String(a.certs || ""))) flags.push("Holds a finance certification: " + C_clean(a.certs));
+  return { stop: "", flags };
+}
+const C_clean = s => String(s || "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
+
+/* The written part of the form: three short stories and one task per role (word ranges). */
+const STORIES = [
+  { id: "s1", p: "Describe a project or task you started on your own, without being told to.", min: 80, max: 300 },
+  { id: "s3", p: "Tell us about a risk you took. What did you get from it?", min: 80, max: 300 },
+  { id: "s4", p: "What have you changed in your life after an experience, a realisation, a book or a mentor?", min: 80, max: 300 }
+];
+const TASKS = {
+  rm: { id: "rm_scenario", p: "A 55-year-old client calls, worried after a 12% market fall, and wants to withdraw all her mutual fund investments. What would you say to her?", min: 100, max: 300 },
+  er: { id: "er_case", p: "Pick one listed Indian company you follow. In under 250 words: what does it do, what is one number from its last annual report that matters most, and would you buy, hold or avoid it, and why?", min: 150, max: 250 },
+  da: { id: "da_case", p: "A manager gives you a sheet of 2,000 client transactions (date, client, amount, category). In under 250 words: how would you check it is clean, what is the first question you would answer from it, and what chart would you show the manager?", min: 150, max: 250 }
+};
 
 /* The five stages. cut = knock-out percentage (0 means no knock-out). w = weight in the composite. */
 const STAGES = [
@@ -121,4 +173,4 @@ const newToken = () => crypto.randomBytes(24).toString("base64url");
 const hashToken = t => crypto.createHash("sha256").update(String(t)).digest("hex");
 const sameHash = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); };
 
-module.exports = { ROLES, LEVELS, STAGES, GRACE_MS, DRAW, SLA_DAYS, DECISIONS, OPEN, seedOf, rng, shuffle, perm, drawIds, byId, publicQuestion, words, markMcqSet, markSjt, markWritten, markStar, composite, nextStage, validEmail, validPhone, cleanText, cleanUrl, fileKind, videoKind, newToken, hashToken, sameHash };
+module.exports = { ROLES, LEVELS, OPEN_POSITIONS, positionId, isOpen, refOf, eligibility, STORIES, TASKS, GRAD, MIN_WEEKS, MIN_HOURS, STAGES, GRACE_MS, DRAW, SLA_DAYS, DECISIONS, OPEN, seedOf, rng, shuffle, perm, drawIds, byId, publicQuestion, words, markMcqSet, markSjt, markWritten, markStar, composite, nextStage, validEmail, validPhone, cleanText, cleanUrl, fileKind, videoKind, newToken, hashToken, sameHash };
