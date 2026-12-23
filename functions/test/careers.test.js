@@ -17,7 +17,7 @@ function colRef(name, filters = [], lim = 1e9) {
 const fakeDb = { doc: docRef, collection: colRef, batch: () => { const ops = []; return { update: (r, d) => ops.push(() => r.update(d)), set: (r, d, o) => ops.push(() => r.set(d, o)), commit: async () => { for (const f of ops) await f(); } }; } };
 const files = new Map();
 const adminStub = { apps: [1], initializeApp() {}, firestore: Object.assign(() => fakeDb, { FieldValue: { increment: INC, arrayUnion: AU } }),
-  storage: () => ({ bucket: () => ({ file: p => ({ save: async b => { files.set(p, b); }, download: async () => [files.get(p) || Buffer.alloc(0)] }) }) }) };
+  storage: () => ({ bucket: () => ({ file: p => ({ save: async b => { if (global.__failStorage) throw new Error("bucket not found"); files.set(p, b); }, download: async () => [files.get(p) || Buffer.alloc(0)], delete: async () => { files.delete(p); } }) }) }) };
 class HttpsError extends Error { constructor(code, msg) { super(msg); this.code = code; } }
 const chain = () => { const c = { runWith: () => c, region: () => c, https: { onCall: fn => fn, HttpsError }, pubsub: { schedule: () => ({ timeZone: () => ({ onRun: fn => fn }) }) } }; return c; };
 const orig = Module._load;
@@ -36,6 +36,7 @@ const admin = { auth: { uid: "adm", token: { email: ADMIN_EMAILS[0], email_verif
 const right = (qs, id) => { const q = qs.find(x => x.id === id); return q; };
 const answerAll = (stageRes, appId, bankObj, role, correct) => { const m = C.byId(bankObj, role), ans = {}; for (const q of stageRes.questions) { const it = m[q.id]; const pm = C.perm(appId, q.id, 4); ans[q.id] = correct ? (it.s ? 0 === pm[0] ? 0 : pm.indexOf(0) : pm.indexOf(0)) : pm.indexOf(3); } return ans; };
 const tokOf = link => link.split("t=")[1];
+const freeRate = () => { for (const k of [...store.keys()]) if (k.startsWith("crate/")) store.delete(k); };
 const dayStr = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
 const text = n => Array.from({ length: n }, (_, i) => "word" + i).join(" ");
 const elFor = level => level === "intern" ? { city: "Vadodara", gradYear: 2026, office: "yes", from: dayStr(5), to: dayStr(5 + 70), hours: 40 } : { city: "Vadodara", gradYear: 2026, office: "yes", join: dayStr(10), exp: "0" };
@@ -87,7 +88,60 @@ test("data analyst: opens as a full-time job with a reference, flags and its own
   await E.careersPutBank({ bank }, admin);
 });
 
+test("admin sees analysis and insights; a missing CV can be added from the private link", async () => {
+  const r = await E.careersApply(applyBody({ role: "er", level: "job", email: "cvless@example.com", cv: undefined }), anon);
+  const t = tokOf(r.link), v = await E.careersGet({ t }, anon); assert.equal(v.cvMissing, true);
+  await assert.rejects(E.careersAttachCv({ t, cv: { name: "x.exe", b64: Buffer.from("MZ not a cv").toString("base64") } }, anon), /PDF or a Word/);
+  await E.careersAttachCv({ t, cv: { name: "my cv.pdf", b64: Buffer.from("%PDF-1.4 test").toString("base64") } }, anon);
+  assert.equal((await E.careersGet({ t }, anon)).cvMissing, false);
+  const id = [...store].find(([p, d]) => p.startsWith("apps/") && d.email === "cvless@example.com")[0].slice(5);
+  const g = await E.careersAdminGet({ id }, admin); assert.ok(g.an && typeof g.an.score === "number" && g.an.checks.length && g.qs.s1 && g.qs.er_case);
+  const l = await E.careersAdminList({}, admin); assert.ok(l.ins.total >= 1 && l.ins.funnel.length === 5 && l.rows.every(x => "fit" in x));
+});
+
+test("a stage that cannot load never starts the clock; untouched expiries start again; admin repair reopens victims", async () => {
+  freeRate();
+  const r = await E.careersApply(applyBody({ role: "da", level: "job", email: "neetika@example.com", name: "Neetika Shah" }), anon), t = tokOf(r.link), id = t.split(".")[0], sd = store.get("cbank/main");
+  const a0 = store.get("apps/" + id); a0.st = { 1: { done: true, score: 80 } }; a0.status = "testing";
+  const keep = sd.tech.da; sd.tech.da = [];                                   /* the bank has no Data Analyst questions */
+  await assert.rejects(E.careersStart({ t, stage: 2 }, anon), /timer has NOT started/);
+  assert.equal(store.has(`cattempts/${id}_2`), false); assert.equal(store.get("apps/" + id).status, "testing");
+  sd.tech.da = keep;
+  const s2 = await E.careersStart({ t, stage: 2 }, anon); assert.equal(s2.questions.length, 20);
+  /* an attempt that was opened empty by the old bug is replaced, with a full clock */
+  store.get(`cattempts/${id}_2`).ids = []; const s2b = await E.careersStart({ t, stage: 2 }, anon); assert.equal(s2b.questions.length, 20); assert.ok(s2b.endsAt > Date.now() + 10 * 60e3);
+  /* opened, never answered, time ran out: starts again (twice), then it counts */
+  for (let i = 1; i <= 2; i++) { store.get(`cattempts/${id}_2`).endsAt = Date.now() - 10 * 60e3; const re = await E.careersStart({ t, stage: 2 }, anon); assert.equal(re.questions.length, 20, "restart " + i); assert.equal(store.get("apps/" + id).rst[2], i); }
+  store.get(`cattempts/${id}_2`).endsAt = Date.now() - 10 * 60e3; const fin = await E.careersStart({ t, stage: 2 }, anon); assert.equal(fin.expired, true);
+  assert.equal(store.get("apps/" + id).status, "closed"); assert.equal(store.get("apps/" + id).st[2].auto, true);
+  /* admin finds and repairs the victim */
+  const look = await E.careersAdminRepair({}, admin); assert.ok(look.hits.some(h => h.id === id && h.stage === 2)); assert.equal(look.fixed, 0);
+  const fix = await E.careersAdminRepair({ apply: true }, admin); assert.ok(fix.fixed >= 1);
+  const back = store.get("apps/" + id); assert.equal(back.status, "testing"); assert.equal(back.st[2], undefined); assert.ok(back.st[1].done);
+  assert.ok([...store].some(([p, d]) => p.startsWith("mail/") && d.kind === "reset" && d.to[0] === "neetika@example.com"));
+  assert.equal((await E.careersAdminRepair({}, admin)).found, 0);
+  assert.equal((await E.careersStart({ t, stage: 2 }, anon)).questions.length, 20);
+  /* a mid-way expiry with real answers is still scored */
+  const att = store.get(`cattempts/${id}_2`); att.saved = { [att.ids[0]]: 0 }; att.endsAt = Date.now() - 10 * 60e3; assert.equal((await E.careersStart({ t, stage: 2 }, anon)).expired, true);
+});
+
+test("files never get lost when Storage is down; the admin health check says what is wrong", async () => {
+  freeRate();
+  global.__failStorage = true;
+  try {
+    const r = await E.careersApply(applyBody({ role: "er", level: "job", email: "nostorage@example.com", name: "No Storage" }), anon);
+    const id = tokOf(r.link).split(".")[0], a = store.get("apps/" + id); assert.equal(a.cv.bucket, "firestore"); assert.ok(a.cv.path);
+    const f = await E.careersAdminFile({ id, which: "cv" }, admin); assert.equal(Buffer.from(f.b64, "base64").toString(), "%PDF-1.4 test"); assert.equal(f.type, "application/pdf");
+    const h = await E.careersHealth({}, admin); assert.equal(h.storageOk, false); assert.ok(h.storage[0].error); assert.ok(h.coverage.every(c => c.ready));
+    const st = await E.careersBankStatus({}, admin); assert.ok(st.coverage.length >= 5);
+  } finally { global.__failStorage = false; }
+  const h2 = await E.careersHealth({}, admin); assert.equal(h2.storageOk, true);
+  const sd = store.get("cbank/main"), keep = sd.tech.da; sd.tech.da = []; const h3 = await E.careersHealth({}, admin); sd.tech.da = keep;
+  const da = h3.coverage.find(c => c.role === "da"); assert.equal(da.ready, false); assert.match(da.problems[0], /Data Analyst knowledge questions are not loaded/);
+});
+
 test("a candidate's whole journey: order, no answers leaked, knock-out, timer", async () => {
+  freeRate();
   const link = (await E.careersApply(applyBody({ email: "ravi@example.com", name: "Ravi Iyer", level: "intern", role: "rm" }), anon)).link, t = tokOf(link);
   await assert.rejects(E.careersGet({ t: t.slice(0, -2) + "xx" }, anon), /not valid/);
   const v0 = await E.careersGet({ t }, anon); assert.equal(v0.next, 1); assert.equal(v0.stages.length, 5);
