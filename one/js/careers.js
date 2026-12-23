@@ -108,9 +108,9 @@ function applyPage() {
   const save = () => { try { localStorage.setItem(DRAFT, JSON.stringify({ v, pasted: [...pasted], secs: Math.round((Date.now() - t0) / 1000) })); } catch {} };
   const err = h("div", {}), body = h("div", {}), bar = h("div", { class: "cr-prog" });
   const NAMES = ["Eligibility", "About you", "Your story", "Submit"];
-  const paint = () => { bar.replaceChildren(...NAMES.map((n, i) => h("span", { class: i + 1 === step ? "on" : i + 1 < step ? "ok" : "" }, `${i + 1}. ${n}`))); };
+  const paint = () => { bar.replaceChildren(...NAMES.map((n, i) => h("span", { class: i + 1 === step ? "on" : i + 1 < step ? "ok" : "" }, `${i + 1}. ${n}`)), h("small", { class: "cr-left" }, `About ${[2, 2, 6, 1][step - 1]} min left · saved on this device as you type`)); };
   const field = (id, label, o = {}) => { const el = h(o.tag || "input", { id, type: o.type || "text", autocomplete: o.ac || "off", maxlength: o.max || 120, placeholder: o.ph || "", ...(o.rows ? { rows: o.rows } : {}), ...(o.min ? { min: o.min } : {}) }); el.value = v[id] || ""; el.addEventListener("input", () => { v[id] = el.value; save(); if (o.on) o.on(el); }); return h("label", { class: "cr-f" }, h("span", {}, label, o.req ? h("i", {}, " *") : null), el); };
-  const choice = (id, label, opts) => { const wrap = h("div", { class: "cr-seg", role: "radiogroup", "aria-label": label }); const draw = () => wrap.replaceChildren(...opts.map(([k, t]) => h("button", { type: "button", role: "radio", "aria-checked": String(v[id] === k), class: v[id] === k ? "on" : "", on: { click: () => { v[id] = k; save(); draw(); if (id === "city") return; render(); } } }, t))); draw(); return h("div", { class: "cr-f" }, h("span", {}, label, h("i", {}, " *")), wrap); };
+  const choice = (id, label, opts) => { const wrap = h("div", { class: "cr-seg", id, tabindex: "-1", role: "radiogroup", "aria-label": label }); const draw = () => wrap.replaceChildren(...opts.map(([k, t]) => h("button", { type: "button", role: "radio", "aria-checked": String(v[id] === k), class: v[id] === k ? "on" : "", on: { click: () => { v[id] = k; save(); draw(); if (id === "city") return; render(); } } }, t))); draw(); return h("div", { class: "cr-f" }, h("span", {}, label, h("i", {}, " *")), wrap); };
   const select = (id, label, opts) => { const el = h("select", { id }, h("option", { value: "" }, "Choose"), opts.map(([k, t]) => h("option", { value: k }, t))); el.value = v[id] || ""; el.addEventListener("change", () => { v[id] = el.value; save(); }); return h("label", { class: "cr-f" }, h("span", {}, label, h("i", {}, " *")), el); };
   const notMatch = msg => h("section", { class: "cr-done" }, h("h1", { class: "cr-h1" }, "Thank you for your interest"), h("p", { class: "cr-lead" }, msg), h("p", { class: "cr-sub" }, "This is only about this opening, not about you. We hope to see you again when another one fits."), h("a", { class: "btn primary", href: "#/careers" }, "See open roles"));
   const dictate = (ta, id) => { const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return null; let r = null; const b = h("button", { type: "button", class: "btn ghost sm" }, "Speak instead");
@@ -143,13 +143,27 @@ function applyPage() {
     h("label", { class: "cr-cons cr-opt" }, mkt, h("span", {}, "Optional: send me occasional learning tips and the date of the next internship season from UpperCrust Academy. You can say stop at any time.")),
     h("div", { class: "cr-hp", "aria-hidden": "true" }, hp))];
   const btn = h("button", { class: "btn primary", type: "button" }), back = h("button", { class: "btn ghost", type: "button", on: { click: () => { step--; clear(err); render(); } } }, "Back");
-  const bad = m => { clear(err).append(note("err", m)); err.scrollIntoView({ block: "center" }); return false; };
+  const bad = (m, id) => { body.querySelectorAll(".cr-bad").forEach(x => x.classList.remove("cr-bad")); const el = id && body.querySelector("#" + id); if (el) { (el.closest(".cr-f") || el).classList.add("cr-bad"); el.scrollIntoView?.({ block: "center", behavior: "smooth" }); el.focus?.({ preventScroll: true }); } else err.scrollIntoView({ block: "center" }); clear(err).append(note("err", m)); return false; };
   const valid = () => {
-    if (step === 1) { if (!OPEN[v.role]) return bad("Please choose a role."); const m = checkLocal(v.level, { city: v.city, relocate: v.relocate, gradYear: v.gradYear, office: v.office, from: v.from, to: v.to, hours: v.hours, join: v.join }); if (!v.city || !v.gradYear || !v.office || (v.level === "job" && !v.exp)) return bad("Please answer every question marked *."); if (m) { body.replaceChildren(notMatch(m)); bar.replaceChildren(); btn.remove(); back.remove(); return false; } }
-    if (step === 2) { if ((v.name || "").trim().length < 2) return bad("Please enter your full name."); if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v.email || "")) return bad("Please enter a valid email address."); if (!/^\+?[0-9][0-9 -]{7,14}$/.test(v.phone || "")) return bad("Please enter a valid mobile number."); if (v.level === "job" && (v.payLast === undefined || v.payLast === "")) return bad("Please enter your last monthly pay (0 if you have not worked yet)."); if (!(Number(v.payExp) > 0)) return bad("Please enter the monthly pay you expect."); if (!cv) return bad("Please upload your CV. It helps us read your work."); }
-    if (step === 3) for (const o of STORIES.concat(TASKS[v.role])) { const n = wc(v[o.id]); if (n < o.min || n > o.max) return bad(`Please write ${o.min} to ${o.max} words for: "${o.p.slice(0, 48)}…" (now ${n}).`); }
+    if (step === 1) {
+      if (!OPEN[v.role]) return bad("Please choose a role.", "role");
+      const need = [["city", v.city], ["gradYear", v.gradYear], ...(v.level === "intern" ? [["from", v.from], ["to", v.to], ["hours", v.hours]] : [["join", v.join], ["exp", v.exp]])];
+      const miss = need.find(([, x]) => !x); if (miss) return bad("Please answer the highlighted question.", miss[0]);
+      if (!HOME.some(c => String(v.city || "").trim().toLowerCase().includes(c)) && !v.relocate) return bad("Please tell us if you are willing to relocate to Vadodara.", "city");
+      if (!v.office) return bad("Please tell us if you can commit to the office days.", "office");
+      const m = checkLocal(v.level, { city: v.city, relocate: v.relocate, gradYear: v.gradYear, office: v.office, from: v.from, to: v.to, hours: v.hours, join: v.join });
+      if (m) { body.replaceChildren(notMatch(m)); bar.replaceChildren(); btn.remove(); back.remove(); return false; }
+    }
+    if (step === 2) {
+      if ((v.name || "").trim().length < 2) return bad("Please enter your full name.", "name");
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v.email || "")) return bad("Please enter a valid email address.", "email");
+      if (!/^\+?[0-9][0-9 -]{7,14}$/.test(v.phone || "")) return bad("Please enter a valid mobile number, for example +91 98765 43210.", "phone");
+      if (!(Number(v.payExp) > 0)) return bad(v.level === "intern" ? "Please tell us the monthly stipend you expect." : "Please tell us the monthly pay you expect.", "payExp");
+      if (!cv) return bad("Please upload your CV (PDF or Word, up to 4 MB). It helps us read your work.", "cv");
+    }
+    if (step === 3) for (const o of STORIES.concat(TASKS[v.role])) { const n = wc(v[o.id]); if (n < o.min || n > o.max) return bad(n < o.min ? `Please write at least ${o.min} words here. You have ${n}.` : `Please keep this under ${o.max} words. You have ${n}.`, o.id); }
     return true; };
-  const submit = async () => { if (!consent.checked) return bad("Please tick the consent box to submit."); btn.disabled = true; btn.textContent = "Submitting…";
+  const submit = async () => { if (!consent.checked) return bad("Please tick the consent box to submit.", "consent"); btn.disabled = true; btn.textContent = "Submitting…";
     try { const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).replace(/^[^]*?;base64,/, "")); r.onerror = () => rej(new Error("Could not read that file.")); r.readAsDataURL(cv); });
       const say = {}; STORIES.concat(TASKS[v.role]).forEach(o => say[o.id] = v[o.id]);
       const out = await api("careersApply", { name: v.name, email: v.email, phone: v.phone, city: v.city, role: v.role, level: v.level, edu: v.edu, org: v.org, links: { li: v.li, gh: v.gh }, cv: { name: cv.name, b64 }, consent: true, mkt: mkt.checked, pay: { last: v.payLast, exp: v.payExp }, hp: hp.value, src: q.src || "",
@@ -163,13 +177,14 @@ function applyPage() {
   btn.addEventListener("click", () => { clear(err); if (step === 4) return submit(); if (valid()) { step++; render(); window.scrollTo(0, 0); } });
   function render() { paint(); back.hidden = step === 1; btn.textContent = step === 4 ? "Submit application" : "Continue"; body.replaceChildren(...[s1, s2, s3, s4][step - 1]()); }
   render();
-  return shell(h("a", { class: "cr-back", href: "#/careers" }, icon("left", 16), "All roles"), h("h1", { class: "cr-h1" }, "Apply to UpperCrust"), h("p", { class: "cr-lead" }, "Four short steps, about ten minutes. Your answers are saved on this device as you go."), bar, h("form", { class: "cr-form", novalidate: true, on: { submit: e => e.preventDefault() } }, body, err, h("div", { class: "cr-nav" }, back, btn)));
+  return shell(h("a", { class: "cr-back", href: "#/careers" }, icon("left", 16), "All roles"), h("h1", { class: "cr-h1" }, "Apply to UpperCrust"), h("p", { class: "cr-lead" }, "Four short steps, about ten minutes. Your answers are saved on this device as you go."), bar, h("form", { class: "cr-form", novalidate: true, on: { submit: e => e.preventDefault(), keydown: e => { if (e.key === "Enter" && e.target.tagName === "INPUT" && e.target.type !== "checkbox" && e.target.type !== "file") { e.preventDefault(); btn.click(); } } } }, body, err, h("div", { class: "cr-nav" }, back, btn)));
 }
 function done(link, email, ref) {
   const copy = h("button", { class: "btn ghost sm", type: "button", on: { click: async () => { try { await navigator.clipboard.writeText(link); copy.textContent = "Copied"; } catch { copy.textContent = "Select and copy"; } } } }, "Copy link");
   return shell(h("section", { class: "cr-done" }, h("span", { class: "cr-tick" }, icon("check", 34)), h("h1", { class: "cr-h1" }, link ? "Application received" : "You have already applied"), ref ? h("p", { class: "cr-sub" }, "Your reference: ", h("b", {}, ref)) : null,
     link ? h("p", { class: "cr-lead" }, "Thank you. Your private link is below. It is how you come back to take the stages and see your status.") : h("p", { class: "cr-lead" }, `We have emailed your link again to ${email}. Open it to continue where you left off.`),
     link ? h("div", { class: "cr-link-box" }, h("code", {}, link), copy) : null,
+    link ? h("ol", { class: "cr-next" }, h("li", {}, h("b", {}, "Take the five stages. "), "Do them today or over a few days. Each stage is timed only once you press Begin."), h("li", {}, h("b", {}, "We review within a week. "), "Our team reads your form, your stage scores and your video together."), h("li", {}, h("b", {}, "You hear from us either way. "), "By email, and on your private page.")) : null,
     link ? [h("a", { class: "btn primary", href: "#/careers/me" }, "Start Stage 1"), h("p", { class: "cr-sub" }, "We have also emailed this link to " + email + ". Keep it safe, and do not share it.")] : null,
     h("aside", { class: "cr-prep" }, h("small", {}, "While you are here"), h("strong", {}, "Warm up before Stage 1"), h("p", {}, "UpperCrust Academy is where students learn money, markets and advice. Try five quick practice questions, and make an account if you want to keep your progress."),
       h("div", { class: "cr-ra" }, h("a", { class: "btn ghost sm", href: AC("quiz/daily"), target: "_blank", rel: "noopener" }, "Try the Daily five"), h("a", { class: "btn ghost sm", href: AC("signin"), target: "_blank", rel: "noopener" }, "Create your Academy account")))));
@@ -179,7 +194,7 @@ function done(link, email, ref) {
 async function portal() {
   const t = tokenNow(), box = h("div", {}, spin("Opening your application…"));
   if (!t) return shell(h("h1", { class: "cr-h1" }, "Continue your application"), h("p", { class: "cr-lead" }, "Open the private link we emailed you. If you have not applied yet, start here."), h("a", { class: "btn primary", href: "#/careers/apply" }, "Apply now"));
-  api("careersGet", { t }).then(v => clear(box).append(journey(v, t))).catch(e => clear(box).append(note("err", e.message), h("a", { class: "btn ghost", href: "#/careers" }, "Back")));
+  api("careersGet", { t }).then(v => { let fl = ""; try { fl = sessionStorage.getItem("crFlash") || ""; sessionStorage.removeItem("crFlash"); } catch {} clear(box).append(journey(v, t, fl || undefined)); }).catch(e => clear(box).append(note("err", e.message), h("a", { class: "btn ghost", href: "#/careers" }, "Back")));
   return shell(box);
 }
 function journey(v, t, msg) {
@@ -198,7 +213,11 @@ function journey(v, t, msg) {
     h("strong", {}, closed ? "Build the skills and come back stronger" : "Make good use of the wait"),
     h("p", {}, closed ? "UpperCrust Academy has short lessons, practice and certificates in money, markets and advice. Many of our best applicants return after a season of practice." : "UpperCrust Academy has short lessons and daily practice in money, markets and advice. Five minutes a day adds up."),
     h("div", { class: "cr-ra" }, h("a", { class: "btn primary sm", href: AC(""), target: "_blank", rel: "noopener" }, "Explore the Academy"), h("a", { class: "btn ghost sm", href: AC("quiz/daily"), target: "_blank", rel: "noopener" }, "Try the Daily five")));
-  return h("div", {}, msg ? note("ok", msg) : null, h("p", { class: "cr-kick" }, `${v.roleName} · ${v.levelName}`), h("h1", { class: "cr-h1" }, `Hello, ${String(v.name).split(" ")[0]}`),
+  const cvBox = v.cvMissing && ["applied", "testing", "tested"].includes(v.status) ? (() => { const f = h("input", { type: "file", accept: ".pdf,.doc,.docx,application/pdf", class: "cr-file" }), m = h("small", { class: "cr-hint" }, "PDF or Word, up to 4 MB.");
+    f.addEventListener("change", async () => { const file = f.files[0]; if (!file) return; if (file.size > 4 * 1024 * 1024) { m.textContent = "That file is larger than 4 MB. Please compress it."; m.className = "cr-hint bad"; return; } m.className = "cr-hint"; m.textContent = "Uploading…";
+      try { const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).replace(/^[^]*?;base64,/, "")); r.onerror = () => rej(new Error("Could not read that file.")); r.readAsDataURL(file); }); await api("careersAttachCv", { t, cv: { name: file.name, b64 } }); v.cvMissing = false; root().replaceChildren(shell(journey(v, t, "Thank you, your CV is saved."))); } catch (e) { m.className = "cr-hint bad"; m.textContent = e.message; } });
+    return h("aside", { class: "cr-prep" }, h("small", {}, "One thing missing"), h("strong", {}, "Add your CV"), h("p", {}, "Your CV did not reach us. Add it here and we will have everything we need."), f, m); })() : null;
+  return h("div", {}, msg ? note("ok", msg) : null, cvBox, h("p", { class: "cr-kick" }, `${v.roleName} · ${v.levelName}`), h("h1", { class: "cr-h1" }, `Hello, ${String(v.name).split(" ")[0]}`),
     h("div", { class: "cr-status " + (open ? "" : v.status) }, h("b", {}, open ? "Where you stand" : "Status"), h("p", {}, v.text)),
     open ? list : h("ol", { class: "cr-path" }, v.stages.filter(s => s.state === "done").map(s => h("li", { class: "done" }, h("span", { class: "cr-pn" }, icon("check", 18)), h("div", {}, h("strong", {}, s.name), h("span", {}, "Completed"))))),
     rules, prep, after, h("p", { class: "cr-sub" }, "Keep this link private. Anyone who has it can open your application."));
@@ -208,8 +227,9 @@ function journey(v, t, msg) {
 async function testPage(n) {
   const t = tokenNow(), wrap = h("div", { class: "cr-run" }, spin("Preparing your stage…"));
   if (!t) { location.hash = "#/careers/me"; return wrap; }
-  api("careersStart", { t, stage: n }).then(r => { if (r.expired) { exitFs(); location.hash = "#/careers/me"; return; } clear(wrap).append(runner(n, t, r)); })
-    .catch(e => clear(wrap).append(shell(note("err", e.message), h("a", { class: "btn primary", href: "#/careers/me" }, "Back to my application"))));
+  api("careersStart", { t, stage: n }).then(r => { if (r.expired) { exitFs(); try { sessionStorage.setItem("crFlash", "Time was up on Stage " + n + ", so we marked the answers you had saved."); } catch {} location.hash = "#/careers/me"; return; } clear(wrap).append(runner(n, t, r)); })
+    .catch(e => { const id = String(t).split(".")[0], subj = encodeURIComponent(`Assessment problem, stage ${n}`), body = encodeURIComponent(`Hello,\n\nI had a problem in Stage ${n}.\nMessage shown: ${e.message}\nApplication id: ${id}\nBrowser: ${navigator.userAgent}\n\nPlease help.`);
+      clear(wrap).append(shell(note("err", e.message), h("p", { class: "cr-sub" }, "If this keeps happening, it is on our side. Tell us and we will reset your stage."), h("div", { class: "cr-ra" }, h("a", { class: "btn primary", href: "#/careers/me" }, "Back to my application"), h("a", { class: "btn ghost", href: `mailto:${CONTACT_EMAIL}?subject=${subj}&body=${body}` }, "Tell us about the problem")))); });
   return wrap;
 }
 const exitFs = () => { try { if (document.fullscreenElement) document.exitFullscreen(); } catch {} };
@@ -269,14 +289,19 @@ function runner(n, t, S) {
   const blobB64 = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).replace(/^[^]*?;base64,/, "")); r.onerror = rej; r.readAsDataURL(b); });
   async function submit(auto) {
     if (busy) return; if (!auto) { const left = qlist.filter(q => !answered(q)).length; if (S.kind === "case" && (text.trim().match(/\S+/g) || []).length < 20 || S.kind === "video" && !vid && (text.trim().match(/\S+/g) || []).length < 60) { toastMsg(S.kind === "video" ? "Record your video or write at least 60 words first." : "Please write your answer first."); return; } if (left && !confirm(`${left} question${left === 1 ? "" : "s"} unanswered. Submit anyway?`)) return; }
-    busy = true; ended = true; stop(); body.replaceChildren(spin("Submitting… please keep this page open."));
+    busy = true; ended = true; stop(); await send();
+  }
+  /* sending is retried on this same page, so a recorded video is never lost to a reload */
+  async function send() {
+    body.replaceChildren(spin("Submitting… please keep this page open."));
     try { const video = vid ? { b64: await blobB64(vid.blob), secs: vid.secs } : undefined; const r = await api("careersSubmit", { t, stage: n, answers: ans, text, flags, video }); try { localStorage.removeItem(lsKey); } catch {} exitFs();
       const msg = r.late ? "Time was up, so we marked what you had saved." : n < 5 ? `Stage ${n} submitted.` : "All stages complete. Thank you!"; clear(root()).append(shell(journey(r.view, t, msg))); }
-    catch (e) { busy = false; ended = false; body.replaceChildren(note("err", e.message), h("button", { class: "btn primary", type: "button", on: { click: () => { stopAndRetry(); } } }, "Try again")); }
+    catch (e) { body.replaceChildren(note("err", e.message), h("p", { class: "small" }, vid ? "Your recording is still on this page. Do not close it. Check your internet connection, then press Try again." : "Your answers are saved. Check your internet connection, then press Try again."), h("div", { class: "cr-ra" }, h("button", { class: "btn primary", type: "button", on: { click: () => send() } }, "Try again"))); }
   }
-  const stopAndRetry = () => location.reload();
   const toastMsg = m => { const x = h("p", { class: "cr-toast", role: "status" }, m); document.body.append(x); setTimeout(() => x.remove(), 3500); };
+  if ((S.kind === "mcq" || S.kind === "apt" || S.kind === "tech" || S.kind === "beh") && !qlist.length) throw new Error("This stage has no questions yet. Your timer has not been used up. Please tell us.");
   draw();
+  if (S.restarted) toastMsg("Your earlier attempt had no answers, so we started this stage again with a full clock.");
   return h("div", { class: "cr-rw" }, h("header", { class: "cr-rbar" }, h("div", {}, h("small", {}, `Stage ${n} of 5`), h("strong", {}, name)), clock, S.kind === "case" || S.kind === "video" ? h("button", { class: "btn primary sm", type: "button", on: { click: () => submit(false) } }, "Submit") : null),
     warn, h("div", { class: "cr-rmain" + (qlist.length ? "" : " solo") }, body, qlist.length ? h("aside", { class: "cr-side" }, h("small", {}, "Questions"), pal, h("p", { class: "cr-key" }, h("span", { class: "a" }, "Answered"), h("span", { class: "f" }, "Flagged"))) : null));
 }
