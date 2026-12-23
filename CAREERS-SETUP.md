@@ -1,10 +1,10 @@
 # Careers: setup and daily use
 
 **Share this one link with every applicant: `https://ucwacademy.in/#/careers`**
-To open a specific role, use `#/careers/apply?role=er&level=intern` (roles: `er`, `bd`, `rm`, `ai`; levels: `intern`, `job`). Add `&src=naukri` (any word) to see where people came from.
+To open a specific role, use `#/careers/apply?role=er&level=intern` (open roles: `er`, `rm` at `intern` or `job`; `da` at `job` only. To open or close a position, edit `OPEN_POSITIONS` in `functions/lib/careers_core.js` and `OPEN` in `one/js/careers.js`). Add `&src=naukri` (any word) to see where people came from.
 
 ## What candidates get
-1. A page with the four roles, the five stages and an honest promise: every application gets a reply.
+1. A page with the open roles, the five stages and an honest promise: every application gets a reply.
 2. An apply form: details, CV (PDF or Word, up to 4 MB), links, consent.
 3. A private link (shown on screen and emailed). No password. It opens their journey: Aptitude, Role knowledge, Work sample, Judgement and behaviour, Video introduction.
 4. Each stage is timed on our server from the moment they press Begin. Answers save as they go and resume after a reload.
@@ -30,3 +30,6 @@ To open a specific role, use `#/careers/apply?role=er&level=intern` (roles: `er`
 - Proctoring is light (tab switches, paste, full screen, random papers and option order, server-side timers). It cannot stop someone with a second device. Treat the signals as prompts to ask questions in the interview.
 - Video is not auto-scored. You rate it for people you are considering.
 - Applicants' data: the privacy notice now has a section for applications and says 12 months retention. Have your lawyer read it, and delete old applications on that schedule.
+
+## Application form (December 2026)
+Four short steps: eligibility (must-have rules stop the application, flags go to the team), about you and CV, three written stories plus one short role task, consent. A reference such as UC-2026-00001 is issued on submit. The rules live in `eligibility()` in `careers_core.js` and run in the browser and again on the server. Pay: no range is shown; candidates give last monthly pay (jobs) and expected monthly pay or stipend. The Data Analyst bank is already inside `careers-bank.json` (upload it again from Admin, Careers pipeline, Setup).
