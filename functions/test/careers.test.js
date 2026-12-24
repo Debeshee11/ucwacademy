@@ -101,7 +101,7 @@ test("admin sees analysis and insights; a missing CV can be added from the priva
 
 test("a stage that cannot load never starts the clock; untouched expiries start again; admin repair reopens victims", async () => {
   freeRate();
-  const r = await E.careersApply(applyBody({ role: "da", level: "job", email: "neetika@example.com", name: "Neetika Shah" }), anon), t = tokOf(r.link), id = t.split(".")[0], sd = store.get("cbank/main");
+  const r = await E.careersApply(applyBody({ role: "da", level: "job", email: "neetika@example.com", name: "Neetika Shah" }), anon), t = tokOf(r.link), id = t.split(".")[0], sd = await E.__bank();
   const a0 = store.get("apps/" + id); a0.st = { 1: { done: true, score: 80 } }; a0.status = "testing";
   const keep = sd.tech.da; sd.tech.da = [];                                   /* the bank has no Data Analyst questions */
   await assert.rejects(E.careersStart({ t, stage: 2 }, anon), /timer has NOT started/);
@@ -125,6 +125,19 @@ test("a stage that cannot load never starts the clock; untouched expiries start 
   const att = store.get(`cattempts/${id}_2`); att.saved = { [att.ids[0]]: 0 }; att.endsAt = Date.now() - 10 * 60e3; assert.equal((await E.careersStart({ t, stage: 2 }, anon)).expired, true);
 });
 
+test("an uploaded bank is stored as one JSON string and still drives the stages", async () => {
+  freeRate(); const old = store.get("cbank/main");
+  try {
+    const nb = JSON.parse(JSON.stringify(bank)); nb.tech.da = nb.tech.da.slice(0, 40);
+    const r = await E.careersPutBank({ bank: nb }, admin); assert.equal(r.tech.da, 40);
+    const raw = store.get("cbank/main"); assert.equal(typeof raw.json, "string"); assert.equal(raw.apt, undefined);
+    const st = await E.careersBankStatus({}, admin); assert.ok(st.coverage.every(c => c.ready));
+    const r2 = await E.careersApply(applyBody({ role: "da", level: "job", email: "putbank@example.com", name: "Put Bank" }), anon), t = tokOf(r2.link);
+    store.get("apps/" + t.split(".")[0]).st = { 1: { done: true, score: 80 } };
+    assert.equal((await E.careersStart({ t, stage: 2 }, anon)).questions.length, 20);
+  } finally { await E.careersPutBank({ bank }, admin); }
+});
+
 test("files never get lost when Storage is down; the admin health check says what is wrong", async () => {
   freeRate();
   global.__failStorage = true;
@@ -136,7 +149,7 @@ test("files never get lost when Storage is down; the admin health check says wha
     const st = await E.careersBankStatus({}, admin); assert.ok(st.coverage.length >= 5);
   } finally { global.__failStorage = false; }
   const h2 = await E.careersHealth({}, admin); assert.equal(h2.storageOk, true);
-  const sd = store.get("cbank/main"), keep = sd.tech.da; sd.tech.da = []; const h3 = await E.careersHealth({}, admin); sd.tech.da = keep;
+  const raw = store.get("cbank/main"), full = raw.json, cut = JSON.parse(full); cut.tech.da = []; raw.json = JSON.stringify(cut); const h3 = await E.careersHealth({}, admin); raw.json = full;
   const da = h3.coverage.find(c => c.role === "da"); assert.equal(da.ready, false); assert.match(da.problems[0], /Data Analyst knowledge questions are not loaded/);
 });
 
