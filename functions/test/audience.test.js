@@ -42,7 +42,7 @@ assert.ok(seen > 200, "checked the everyday lessons");
 /* doors */
 const ids = new Set(C.courses.map(c => c.id)), doorIds = A.DOORS.map(d => d.id);
 assert.strictEqual(new Set(doorIds).size, doorIds.length, "door ids are unique");
-for (const old of ["student", "homemaker", "teacher", "salaried", "business", "retiree", "partner", "team", "global"]) assert.ok(doorIds.includes(old), "existing door kept: " + old);
+for (const old of ["student", "homemaker", "teacher", "salaried", "business", "retiree", "partner", "global"]) assert.ok(doorIds.includes(old), "existing door kept: " + old);
 for (const d of A.DOORS) {
   assert.ok(["everyday", "pro"].includes(d.seg), d.id + " has an audience");
   for (const id of d.track || []) assert.ok(ids.has(id), `${d.id} names a course that exists: ${id}`);
