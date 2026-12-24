@@ -14,11 +14,14 @@ const DAY = 86400e3;
 
 /* ---- the question bank ---- */
 let bankCache = null;
+/* The bank is stored as one JSON string (no index limits, no nested-array limits); older uploads were stored as fields and still load. */
+exports.__bank = () => loadBank(); /* for tests */
+const bankFrom = s => { const d = s.data(); return d && typeof d.json === "string" ? JSON.parse(d.json) : d; };
 async function loadBank() {
   if (bankCache && Date.now() - bankCache.t < 10 * 60e3) return bankCache.b;
   const s = await db.doc("cbank/main").get();
   if (!s.exists) fail("failed-precondition", "The assessments are being prepared. Please try again soon.");
-  bankCache = { b: s.data(), t: Date.now() }; return bankCache.b;
+  bankCache = { b: bankFrom(s), t: Date.now() }; return bankCache.b;
 }
 function bankOk(b) {
   const mcq = x => Array.isArray(x.o) && x.o.length === 4 && new Set(x.o).size === 4 && typeof x.p === "string" && x.a === 0 && ["e", "m", "h"].includes(x.d);
@@ -351,7 +354,8 @@ exports.careersPutBank = RBIG.https.onCall(async (data, ctx) => {
   needAdmin(ctx);
   const b = data?.bank, why = bankOk(b); if (why) fail("invalid-argument", why);
   if (JSON.stringify(b).length > 900000) fail("invalid-argument", "File is too large.");
-  await db.doc("cbank/main").set({ ...b, updated: Date.now() }); bankCache = null;
+  try { await db.doc("cbank/main").set({ json: JSON.stringify(b), v: 2, updated: Date.now() }); } catch (e) { console.error("careersPutBank", e); fail("internal", "Could not save the question bank: " + String(e.message || e).slice(0, 200)); }
+  bankCache = null;
   return { apt: b.apt.length, tech: Object.fromEntries(Object.keys(b.tech).map(k => [k, b.tech[k].length])), sjt: b.sjt.length };
 });
 /* which open positions can run all five stages with the stored bank? */
@@ -366,7 +370,7 @@ function coverage(bank) {
 exports.careersBankStatus = R.https.onCall(async (data, ctx) => {
   needAdmin(ctx);
   const s = await db.doc("cbank/main").get(), m = await db.collection("mail").orderBy("created", "desc").limit(30).get();
-  return { ready: s.exists, coverage: coverage(s.exists ? s.data() : null), updated: s.exists ? s.get("updated") : 0, ai: !!process.env.ANTHROPIC_API_KEY, mail: m.docs.map(d => ({ id: d.id, to: (d.get("to") || [])[0], kind: d.get("kind"), at: d.get("created"), state: d.get("delivery")?.state || "queued" })) };
+  return { ready: s.exists, coverage: coverage(s.exists ? bankFrom(s) : null), updated: s.exists ? s.get("updated") : 0, ai: !!process.env.ANTHROPIC_API_KEY, mail: m.docs.map(d => ({ id: d.id, to: (d.get("to") || [])[0], kind: d.get("kind"), at: d.get("created"), state: d.get("delivery")?.state || "queued" })) };
 });
 
 /* Candidates hurt by a stage that failed to load: the clock ran out with nothing answered and the stage was scored as zero.
@@ -405,7 +409,7 @@ exports.careersHealth = RBIG.https.onCall(guard(async (data, ctx) => {
     catch (e) { storage.push({ bucket: n || "default", ok: false, error: String(e.message || e).slice(0, 160) }); }
   }
   const s = await db.doc("cbank/main").get();
-  return { storage, storageOk: storage.some(x => x.ok), coverage: coverage(s.exists ? s.data() : null), at: Date.now() };
+  return { storage, storageOk: storage.some(x => x.ok), coverage: coverage(s.exists ? bankFrom(s) : null), at: Date.now() };
 }));
 
 /* ---------------- DAILY: reminders and the "nobody goes unanswered" digest ---------------- */
