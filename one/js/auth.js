@@ -264,7 +264,6 @@ function mount(a, startMsg) {
       if (mode !== "phone") links.push(h("p", { class: "lg-swap" }, "Back to ", Object.assign(go("phone"), { textContent: "mobile sign in" })));
       if (mode === "mail") links.push(h("p", { class: "lg-swap" }, signup ? "Already have an account? " : "New here? ", Object.assign(h("button", { type: "button", class: "link", on: { click: () => { signup = !signup; startMsg = ""; paint(); } } }), { textContent: signup ? "Sign in" : "Create an email account" })));
       if (mode === "phone") links.push(h("p", { class: "lg-swap" }, "Prefer email and password? ", Object.assign(go("mail"), { textContent: "Sign in or create an account with email" })));
-      if (mode !== "staff") links.push(h("p", { class: "lg-staff" }, "UpperCrust employee? ", Object.assign(go("staff"), { textContent: "Sign in with your work email" })));
       links.push(h("p", { class: "lg-swap" }, h("button", { type: "button", class: "link", on: { click: () => { goBack(); location.reload(); } } }, "Not now. Keep learning without an account")));
       ap(form, h("div", { class: "lg-head" }, h("h1", { class: "lg-h" }, heading[0]), h("p", { class: "mute" }, heading[1])),
         ...(inApp() ? [inAppBar()] : []),

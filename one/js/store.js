@@ -88,7 +88,7 @@ export async function init(user) {
     }
     if (g) localStorage.removeItem(KEY(null));
   } catch (e) { console.warn("Could not join guest progress", e); }
-  if (!state.kind || state.kind === "guest") state.kind = email.endsWith(STAFF_DOMAIN) ? "staff" : "public";
+  if (!state.kind || state.kind === "guest") state.kind = "public";
   const pid = user.providerData?.[0]?.providerId || "";
   state.prov = pid === "google.com" ? "google" : pid === "password" ? "email" : (pid || state.prov || "");
   emit();
@@ -225,7 +225,8 @@ export const recordLab = (id, score) => mutate(s => { const r = s.lab[id] || { s
 export const setName = name => mutate(s => { s.name = name.trim().slice(0, 60); });
 export const setProfile = p => mutate(s => { if (p.name) s.name = p.name.trim().slice(0, 60); if (p.mobile) s.mobile = String(p.mobile).startsWith("+") ? String(p.mobile).slice(0, 16) : String(p.mobile).replace(/\D/g, "").slice(-10); if (p.mvOff) s.mv = 0; if (p.mv) s.mv = p.mv === 2 && s.mv !== 1 ? 2 : 1; if (p.email && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.email.trim())) s.email = p.email.trim().toLowerCase().slice(0, 120); });
 export const setOnboarded = () => mutate(s => { s.onb = 1; });
-export const isStaff = () => email.endsWith(STAFF_DOMAIN);
+/* No separate employee kind: everyone is a normal learner. */
+export const isStaff = () => false;
 export const setLang = lang => mutate(s => { s.lang = lang; });
 export const setDoor = id => mutate(s => { s.door = id; });
 export const setAge = id => mutate(s => { s.age = id; });

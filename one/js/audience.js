@@ -40,8 +40,7 @@ export const DOORS = [
     exams: ["nism-xv", "nism-xii", "nism-viii"] },
   { id: "planner", seg: "pro", name: "Financial planner", who: "Goal-based and wealth planning", hook: "From goals to a written plan", realms: ["basics", "mf", "assets"], exams: ["nism-x-a", "nism-xb"],
     track: ["financial-maths", "tax-retirement", "wealth-succession", "term-life-insurance", "health-insurance-basics", "general-insurance", "retirement-epf-ppf-nps", "fund-analysis", "behaviour", "pms-aif-sif"] },
-  { id: "partner", seg: "pro", name: "Partner", who: "Community leader or adviser", hook: "Host a Gurukul session", realms: ["mf", "stocks", "assets", "teach"], exams: ["nism-v-a", "nism-xii"] },
-  { id: "team", seg: "pro", name: "UpperCrust team", who: "Employees and advisers", hook: "Learn alongside the firm", realms: ["mf", "stocks", "assets", "basics"], exams: ["nism-v-a", "nism-xii"], staff: true }
+  { id: "partner", seg: "pro", name: "Partner", who: "Community leader or adviser", hook: "Host a Gurukul session", realms: ["mf", "stocks", "assets", "teach"], exams: ["nism-v-a", "nism-xii"] }
 ];
 export const doorOf = id => DOORS.find(d => d.id === id) || null;
 
